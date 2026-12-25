@@ -985,9 +985,6 @@ function machNum() {
 }
 
 const openEdits = new Set();
-function editBtn(key) {
-  return `<button type="button" onclick="toggleEdit('${key}')" aria-label="${t('editLabel')}" class="rounded-lg border border-slate-200 bg-white/70 text-slate-600" style="padding:7px;line-height:0;margin-top:4px">${PEN_SVG.replace('<svg', '<svg width="14" height="14"')}</button>`;
-}
 function editInput(id, value) {
   return `<input class="input-field text-sm font-semibold w-full" id="${id}" type="number" inputmode="decimal" step="any" value="${value}" />`;
 }
@@ -2660,10 +2657,9 @@ function renderProduction() {
     <div class="glass-card p-6 border-l-4 border-l-brand-900 hover:border-l-brand-600 transition">
       <div class="flex justify-between items-center mb-4">
         <div class="font-bold text-brand-900 text-base">${t('weekLabel', w.week)}</div>
-        <div class="flex flex-col items-end gap-1.5">
-          <span class="text-[10px] font-extrabold uppercase bg-slate-200/80 text-slate-700 px-3 py-1 rounded-md">WEEKLY LOG</span>
-          ${hasPcs(w) ? editBtn('week-' + i) : ''}
-        </div>
+        ${hasPcs(w)
+          ? `<button type="button" onclick="toggleEdit('week-${i}')" aria-label="${t('editLabel')}" class="text-[10px] font-extrabold uppercase bg-slate-200/80 text-slate-700 px-3 py-1 rounded-md" style="min-height:32px;cursor:pointer">WEEKLY LOG</button>`
+          : `<span class="text-[10px] font-extrabold uppercase bg-slate-200/80 text-slate-700 px-3 py-1 rounded-md">WEEKLY LOG</span>`}
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
         <div>
