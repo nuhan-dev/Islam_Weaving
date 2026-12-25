@@ -762,7 +762,7 @@ const I18N = {
     datePlaceholder: 'তারিখ (যেমন 9.7.26)', piecesPlaceholder: 'মোট পিস',
     statThaan: 'থান:', statTotalProfit: 'টোটাল প্রফিট:', statMyProfit: 'আমার প্রফিট:', stat2Machine: '২ মেশিন:', statCombined: 'কম্বাইন্ড:',
     btnSaveSheet: 'শীটে সেভ করুন',
-    wkMachines: 'মেশিন', wkRate: 'মার্কেট রেট (৳/থান)', wkSingeRate: 'সিঙ্গিং রেট', yes: 'হ্যাঁ', no: 'না',
+    wkMachines: 'মেশিন', wkRate: 'মার্কেট রেট (৳/থান)', yes: 'হ্যাঁ', no: 'না',
     applyAsk: list => `${list}-এর হিসাবও নতুন সংখ্যায় বদলাতে চান?`,
     payLabel: 'বিল:', singedPlaceholder: 'সিঙড থান', btnSave: 'সেভ',
     curEntryTitle: (m, y) => m + ' ' + y + ' — মাসিক স্টেটমেন্ট', tagCurMonth: '',
@@ -875,7 +875,7 @@ const I18N = {
     datePlaceholder: 'Date (e.g. 9.7.26)', piecesPlaceholder: 'Total Pieces',
     statThaan: 'Thaan:', statTotalProfit: 'Total Profit:', statMyProfit: 'My Profit:', stat2Machine: '2 Machines:', statCombined: 'Combined:',
     btnSaveSheet: 'Save to Sheet',
-    wkMachines: 'Machines', wkRate: 'Market Rate (৳/Thaan)', wkSingeRate: 'Singeing Rate', yes: 'Yes', no: 'No',
+    wkMachines: 'Machines', wkRate: 'Market Rate (৳/Thaan)', yes: 'Yes', no: 'No',
     applyAsk: list => `Also change the figures of ${list} to the new numbers?`,
     payLabel: 'Pay:', singedPlaceholder: 'Singed Thaan', btnSave: 'Save',
     curEntryTitle: (m, y) => m + " " + y + " — Monthly Statement", tagCurMonth: '',
@@ -982,6 +982,23 @@ function machNum() {
   if (n[0] === undefined || n[0] === null || n[0] === '') return '—';
   n = n.join(' / ');
   return lang === 'bn' ? n.replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }) : n;
+}
+
+const openEdits = new Set();
+function editBtn(key) {
+  return `<button type="button" onclick="toggleEdit('${key}')" aria-label="${t('editLabel')}" class="rounded-lg border border-slate-200 bg-white/70 text-slate-600" style="padding:7px;line-height:0;margin-top:4px">${PEN_SVG.replace('<svg', '<svg width="14" height="14"')}</button>`;
+}
+function editInput(id, value) {
+  return `<input class="input-field text-sm font-semibold w-full" id="${id}" type="number" inputmode="decimal" step="any" value="${value}" />`;
+}
+function toggleEdit(key) {
+  const box = document.getElementById('edit-' + key);
+  if (!box) return;
+  if (openEdits.has(key)) {          // closing = cancel, back to the saved values
+    openEdits.delete(key);
+    box.querySelectorAll('input').forEach(el => { el.value = el.defaultValue; });
+  } else openEdits.add(key);
+  box.classList.toggle('hidden', !openEdits.has(key));
 }
 
 function distinct(list) { return list.filter((v, i) => v !== '' && v !== undefined && v !== null && list.indexOf(v) === i); }
@@ -1788,11 +1805,10 @@ function reportSvg(m) {
     return (v.length ? v : [fallback]).map(function (x) { return digits(fmt ? fmt(x) : x); }).join(' / ');
   };
   var machText = mixed('machines', m.assumptions.totalMachines);
-  var singeUsed = distinct(m.singeing.filter(function (x) { return Number(x.singedThaan) > 0; }).map(function (x) { return x.rate || m.assumptions.singeingRate; }));
   var cells = [
     [T.refNo, m.ref], [T.period, periodText], [T.range, digits(m.range)], [T.generated, digits(m.generated)],
     [T.marketRate, mixed('rate', m.assumptions.marketRate, money) + ' ' + T.perThaan], [T.machines, machText],
-    [T.singeRate, (singeUsed.length ? singeUsed : [m.assumptions.singeingRate]).map(function (x) { return digits(money(x)); }).join(' / ') + ' ' + T.perThaan], [T.currency, T.currencyVal],
+    [T.singeRate, digits(money(m.assumptions.singeingRate)) + ' ' + T.perThaan], [T.currency, T.currencyVal],
   ];
   rect(MX, gy, CW, gh * 2, LABFILL);
   line(MX, gy + gh, W - MX, gy + gh, GRID, 0.6);
@@ -2618,7 +2634,7 @@ async function saveAssumptions() {
     });
     return best;
   };
-  let applyWeek = null, applySinge = null;
+  let applyWeek = null;
   const changedM = totalMachines !== Number(oldA.totalMachines), changedR = marketRate !== Number(oldA.marketRate);
   const wi = latestToday(data.weeks, 'totalPieces');
   if (wi >= 0) {
@@ -2627,15 +2643,8 @@ async function saveAssumptions() {
     if (changedR && Number(w.rate) !== marketRate) o.rate = marketRate;
     if (o.machines || o.rate) applyWeek = o;
   }
-  const si = latestToday(data.singeing, 'singedThaan');
-  if (si >= 0 && singeingRate !== Number(oldA.singeingRate) && Number(data.singeing[si].rate) !== singeingRate) applySinge = { index: si + 1, rate: singeingRate };
-  if (applyWeek || applySinge) {
-    const names = [];
-    if (applyWeek) names.push(t('weekLabel', localDigits(applyWeek.index)));
-    if (applySinge && !(applyWeek && applyWeek.index === applySinge.index)) names.push(t('weekLabel', localDigits(applySinge.index)));
-    if (!(await askConfirm(t('applyAsk', names.join(', ')), t('yes'), t('no')))) { applyWeek = null; applySinge = null; }
-  }
-  await pushAction({ action: 'updateAssumptions', marketRate, totalMachines, singeingRate, applyWeek, applySinge }, {
+  if (applyWeek && !(await askConfirm(t('applyAsk', t('weekLabel', localDigits(applyWeek.index))), t('yes'), t('no')))) applyWeek = null;
+  await pushAction({ action: 'updateAssumptions', marketRate, totalMachines, singeingRate, applyWeek }, {
     key: 'assump',
     lockIds: ['assump-market', 'assump-machines', 'assump-singeing'],
     apply: () => { Object.assign(data.assumptions, { marketRate, totalMachines, singeingRate }); },
@@ -2651,7 +2660,10 @@ function renderProduction() {
     <div class="glass-card p-6 border-l-4 border-l-brand-900 hover:border-l-brand-600 transition">
       <div class="flex justify-between items-center mb-4">
         <div class="font-bold text-brand-900 text-base">${t('weekLabel', w.week)}</div>
-        <span class="text-[10px] font-extrabold uppercase bg-slate-200/80 text-slate-700 px-3 py-1 rounded-md">WEEKLY LOG</span>
+        <div class="flex flex-col items-end gap-1.5">
+          <span class="text-[10px] font-extrabold uppercase bg-slate-200/80 text-slate-700 px-3 py-1 rounded-md">WEEKLY LOG</span>
+          ${hasPcs(w) ? editBtn('week-' + i) : ''}
+        </div>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
         <div>
@@ -2662,15 +2674,11 @@ function renderProduction() {
           <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">মোট পিস (Total Pieces)</label>
           ${lockBox('prod-pieces-' + i, w.totalPieces, 'input-field text-sm font-semibold w-full', t('piecesPlaceholder'))}
         </div>
-        ${hasPcs(w) ? `<div>
-          <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">${t('wkMachines')}</label>
-          ${lockBox('prod-mach-' + i, w.machines, 'input-field text-sm font-semibold w-full', '')}
-        </div>
-        <div>
-          <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">${t('wkRate')}</label>
-          ${lockBox('prod-rate-' + i, w.rate, 'input-field text-sm font-semibold w-full', '', '', 'decimal')}
-        </div>` : ''}
       </div>
+      ${hasPcs(w) ? `<div id="edit-week-${i}" class="grid grid-cols-2 gap-4 mb-4${openEdits.has('week-' + i) ? '' : ' hidden'}">
+        <div><label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">${t('wkMachines')}</label>${editInput('prod-mach-' + i, w.machines)}</div>
+        <div><label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">${t('wkRate')}</label>${editInput('prod-rate-' + i, w.rate)}</div>
+      </div>` : ''}
       <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs mb-5 bg-white/50 p-4 rounded-xl border border-slate-200/60">
         <div><span class="text-slate-500 block text-[10px] uppercase font-bold">${t('statThaan')}</span> <b class="text-brand-900 text-sm font-extrabold">${hasPcs(w) ? w.weeklyThaan : dash}</b></div>
         <div><span class="text-slate-500 block text-[10px] uppercase font-bold">${t('statTotalProfit')}</span> <b class="text-brand-900 text-sm font-extrabold">${hasPcs(w) ? fmtBDT(w.totalProfit) : dash}</b></div>
@@ -2714,6 +2722,7 @@ async function saveWeek(i) {
       if (clearing) { row.weeklyThaan = 0; row.totalProfit = 0; row.myProfit = 0; row.twoMachineProfit = 0; row.combinedProfit = 0; }
     },
   });
+  if (saved) { openEdits.delete('week-' + i); renderAll(); }
   if (saved && i === 3 && !clearing) {
     try { const c = cycleReminderInfo(); if (c) setPref('wk4Key', c.key); } catch (e) {}
     saveReportSnapshot();
@@ -2771,6 +2780,7 @@ async function startNewCycle() {
   if (pdfReminderActive() && !(await askConfirm(t('cycPdfAsk')))) return;
   const dates = await askNewCycle();
   if (!dates) return;
+  openEdits.clear();
   await pushAction({ action: 'newCycle', dates }, {
     key: 'cycle',
     apply: () => {
@@ -2996,8 +3006,7 @@ function renderSingeing() {
         <div class="font-bold text-brand-900 text-base">${t('weekLabel', s.week)}</div>
         <div class="text-xs text-slate-600 font-medium mt-0.5">${s.date} · ${t('payLabel')} <span class="font-extrabold text-brand-900">${Number(s.singedThaan) > 0 ? fmtBDT(s.pay) : '—'}</span></div>
       </div>
-      <div class="flex gap-3 w-full sm:w-auto items-end">
-        ${Number(s.singedThaan) > 0 ? `<div class="w-24"><span class="block text-[10px] font-bold text-slate-500 uppercase mb-1">${t('wkSingeRate')}</span>${lockBox('sing-rate-' + i, s.rate, 'input-field text-sm font-bold w-full', '', '', 'decimal')}</div>` : ''}
+      <div class="flex gap-3 w-full sm:w-auto">
         ${lockBox('sing-' + i, s.singedThaan, 'input-field text-sm font-bold w-full', t('singedPlaceholder'), 'sing')}
         <button class="glass-btn-primary font-bold text-xs px-6 py-2.5 rounded-xl whitespace-nowrap" data-save="sing-${i}" onclick="saveSingeing(${i})">${t('btnSave')}</button>
       </div>
@@ -3019,12 +3028,10 @@ async function saveSingeing(i) {
     const others = data.singeing.filter((x, j) => j !== i).map(x => x.singedThaan);
     if (!(await passCheck(oddCheck(t('lblSinged'), nv, others, row.singedThaan)))) return;
   }
-  const rEl = document.getElementById('sing-rate-' + i);
-  const rate = rEl && Number(rEl.value) > 0 && Number(rEl.value) !== Number(row.rate) ? Number(rEl.value) : undefined;
-  await pushAction({ action: 'updateSingeing', weekIndex: i + 1, singedThaan, rate }, {
+  await pushAction({ action: 'updateSingeing', weekIndex: i + 1, singedThaan }, {
     key: 'sing-' + i,
-    lockIds: ['sing-' + i, 'sing-rate-' + i],
-    apply: () => { row.singedThaan = singedThaan; if (rate) row.rate = rate; if (clearing) row.pay = 0; },
+    lockIds: ['sing-' + i],
+    apply: () => { row.singedThaan = singedThaan; if (clearing) row.pay = 0; },
   });
 }
 
