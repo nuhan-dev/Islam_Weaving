@@ -2658,7 +2658,7 @@ function renderProduction() {
       <div class="flex justify-between items-center mb-4">
         <div class="font-bold text-brand-900 text-base">${t('weekLabel', w.week)}</div>
         ${hasPcs(w)
-          ? `<button type="button" onclick="toggleEdit('week-${i}')" aria-label="${t('editLabel')}" class="text-[10px] font-extrabold uppercase bg-slate-200/80 text-slate-700 px-3 py-1 rounded-md" style="min-height:32px;cursor:pointer">WEEKLY LOG</button>`
+          ? `<button type="button" onclick="toggleEdit('week-${i}')" aria-label="${t('editLabel')}" class="text-[10px] font-extrabold uppercase bg-slate-200/80 text-slate-700 px-3 py-1 rounded-md" style="cursor:pointer">WEEKLY LOG</button>`
           : `<span class="text-[10px] font-extrabold uppercase bg-slate-200/80 text-slate-700 px-3 py-1 rounded-md">WEEKLY LOG</span>`}
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
