@@ -755,13 +755,15 @@ const I18N = {
     labelSingeingIncome: (m) => 'সিঙ্গিং ইনকাম (' + m + ')', labelCombinedIncome: 'কম্বাইন্ড ইনকাম (৪+২+সিঙ্গিং)',
     labelYearPL: (y) => y + ' সালের লাভ/ক্ষতি', labelLifetimePL: 'লাইফটাইম নেট প্রফিট', labelYearIncome: (y) => y + ' সালের মোট ইনকাম (এখন পর্যন্ত)',
     assumpTitle: 'ব্যবসার মূল প্যারামিটারসমূহ',
-    assumpDesc: 'মার্কেট রেট, মেশিন সংখ্যা বা সিঙ্গিং রেট বদলালে এখান থেকে সেভ করুন — সব হিসাব রিক্যালকুলেট হবে।',
+    assumpDesc: 'মার্কেট রেট, মেশিন সংখ্যা বা সিঙ্গিং রেট বদলালে এখান থেকে সেভ করুন — পরের সপ্তাহের হিসাবে এই সংখ্যা ধরা হবে।',
     assumpMarket: 'মার্কেট রেট (৳/থান)', assumpMachines: 'মোট মেশিন', assumpSingeing: 'সিঙ্গিং রেট (৳/থান)',
     btnSaveAssump: 'প্যারামিটার সেভ করুন',
     weekLabel: (n) => 'সপ্তাহ ' + n,
     datePlaceholder: 'তারিখ (যেমন 9.7.26)', piecesPlaceholder: 'মোট পিস',
     statThaan: 'থান:', statTotalProfit: 'টোটাল প্রফিট:', statMyProfit: 'আমার প্রফিট:', stat2Machine: '২ মেশিন:', statCombined: 'কম্বাইন্ড:',
     btnSaveSheet: 'শীটে সেভ করুন',
+    wkMachines: 'মেশিন', wkRate: 'মার্কেট রেট (৳/থান)', wkSingeRate: 'সিঙ্গিং রেট', yes: 'হ্যাঁ', no: 'না',
+    applyAsk: list => `${list}-এর হিসাবও নতুন সংখ্যায় বদলাতে চান?`,
     payLabel: 'বিল:', singedPlaceholder: 'সিঙড থান', btnSave: 'সেভ',
     curEntryTitle: (m, y) => m + ' ' + y + ' — মাসিক স্টেটমেন্ট', tagCurMonth: '',
     labelInvestment: 'ইনভেস্টমেন্ট (৳)', labelMonthlyIncome: 'মান্থলি ইনকাম (৳)',
@@ -848,7 +850,7 @@ const I18N = {
     oddLow: (l, v, a) => `${l} দিয়েছেন ${v}, অথচ আগেরগুলোর গড় ${a}। অনেক কম লাগছে — ঠিক আছে?`,
     oddZero: (l, o) => `${l} ০ দিলে আগের ${o} মুছে যাবে। ঠিক আছে?`,
     oddDate: (d, p) => `তারিখ ${d} দিয়েছেন, আগের সপ্তাহের তারিখ ${p}। তারিখ আগের চেয়ে পিছিয়ে বা সমান — ঠিক আছে?`,
-    oddMachines: (a, b) => `মোট মেশিন ${a} থেকে ${b} হচ্ছে। সব হিসাব বদলে যাবে — ঠিক আছে?`,
+    oddMachines: (a, b) => `মোট মেশিন ${a} থেকে ${b} হচ্ছে। আগের সপ্তাহের হিসাব বদলাবে না — ঠিক আছে?`,
     oddRate: (l, a, b) => `${l} ${a} থেকে ${b} হচ্ছে। অনেক বড় বদল — ঠিক আছে?`,
     oddYes: 'হ্যাঁ, সেভ করুন', oddNo: 'আবার দেখি',
     lblPieces: 'মোট পিস', lblSinged: 'সিঙ্গড থান', lblIncome: 'মান্থলি ইনকাম', lblInvest: 'ইনভেস্টমেন্ট',
@@ -866,13 +868,15 @@ const I18N = {
     labelSingeingIncome: (m) => 'Singeing Income (' + m + ')', labelCombinedIncome: 'Combined Income (4+2+Singeing)',
     labelYearPL: (y) => y + ' Profit/Loss', labelLifetimePL: 'Lifetime Net Profit', labelYearIncome: (y) => y + ' Total Income (To Date)',
     assumpTitle: 'Core Business Parameters',
-    assumpDesc: 'Update market rate, machine count, or singeing rate here — all data will recalculate automatically.',
+    assumpDesc: 'Update market rate, machine count, or singeing rate here — the new numbers apply to the weeks you save next.',
     assumpMarket: 'Market Rate (৳/Thaan)', assumpMachines: 'Total Machines', assumpSingeing: 'Singeing Rate (৳/Thaan)',
     btnSaveAssump: 'Save Parameters',
     weekLabel: (n) => 'Week ' + n,
     datePlaceholder: 'Date (e.g. 9.7.26)', piecesPlaceholder: 'Total Pieces',
     statThaan: 'Thaan:', statTotalProfit: 'Total Profit:', statMyProfit: 'My Profit:', stat2Machine: '2 Machines:', statCombined: 'Combined:',
     btnSaveSheet: 'Save to Sheet',
+    wkMachines: 'Machines', wkRate: 'Market Rate (৳/Thaan)', wkSingeRate: 'Singeing Rate', yes: 'Yes', no: 'No',
+    applyAsk: list => `Also change the figures of ${list} to the new numbers?`,
     payLabel: 'Pay:', singedPlaceholder: 'Singed Thaan', btnSave: 'Save',
     curEntryTitle: (m, y) => m + " " + y + " — Monthly Statement", tagCurMonth: '',
     labelInvestment: 'Investment (৳)', labelMonthlyIncome: 'Monthly Income (৳)',
@@ -959,7 +963,7 @@ const I18N = {
     oddLow: (l, v, a) => `${l}: you entered ${v}, the others average ${a}. That looks too low — is it right?`,
     oddZero: (l, o) => `Entering 0 for ${l} will erase the saved ${o}. Is it right?`,
     oddDate: (d, p) => `You entered ${d}, the previous week is ${p}. The date is not later than the previous week — is it right?`,
-    oddMachines: (a, b) => `Total machines will change from ${a} to ${b}. All figures will change — is it right?`,
+    oddMachines: (a, b) => `Total machines will change from ${a} to ${b}. Figures of earlier weeks will not change — is it right?`,
     oddRate: (l, a, b) => `${l} will change from ${a} to ${b}. That is a big change — is it right?`,
     oddYes: 'Yes, save', oddNo: 'Check again',
     lblPieces: 'Total pieces', lblSinged: 'Singed thaan', lblIncome: 'Monthly income', lblInvest: 'Investment',
@@ -970,11 +974,17 @@ const I18N = {
 let lang = localStorage.getItem('appLang') || 'bn';
 // মোট মেশিন সংখ্যা (শিটের Total Machines থেকে) — লেবেলে নিজে বসে
 function machNum() {
-  var n = data && data.assumptions && data.assumptions.totalMachines;
-  if (n === undefined || n === null || n === '') return '—';
-  n = String(n);
+  var a = data && data.assumptions;
+  if (!a) return '—';
+  var used = (data.weeks || []).filter(function (w) { return Number(w.totalPieces) > 0; });
+  var n = distinct(used.map(function (w) { return w.machines || a.totalMachines; }));
+  if (!n.length) n = [a.totalMachines];
+  if (n[0] === undefined || n[0] === null || n[0] === '') return '—';
+  n = n.join(' / ');
   return lang === 'bn' ? n.replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }) : n;
 }
+
+function distinct(list) { return list.filter((v, i) => v !== '' && v !== undefined && v !== null && list.indexOf(v) === i); }
 
 function t(key, ...args) {
   const entry = I18N[lang][key];
@@ -1772,10 +1782,17 @@ function reportSvg(m) {
   // ---- information grid ----
   var gy = 182, gh = 36, gw = CW / 4;
   var periodText = m.periods.map(function (p) { return p.label; }).join(' – ');
+  var used = m.weeks.filter(function (w) { return Number(w.totalPieces) > 0; });
+  var mixed = function (field, fallback, fmt) {
+    var v = distinct(used.map(function (w) { return w[field] || fallback; }));
+    return (v.length ? v : [fallback]).map(function (x) { return digits(fmt ? fmt(x) : x); }).join(' / ');
+  };
+  var machText = mixed('machines', m.assumptions.totalMachines);
+  var singeUsed = distinct(m.singeing.filter(function (x) { return Number(x.singedThaan) > 0; }).map(function (x) { return x.rate || m.assumptions.singeingRate; }));
   var cells = [
     [T.refNo, m.ref], [T.period, periodText], [T.range, digits(m.range)], [T.generated, digits(m.generated)],
-    [T.marketRate, digits(money(m.assumptions.marketRate)) + ' ' + T.perThaan], [T.machines, digits(m.assumptions.totalMachines)],
-    [T.singeRate, digits(money(m.assumptions.singeingRate)) + ' ' + T.perThaan], [T.currency, T.currencyVal],
+    [T.marketRate, mixed('rate', m.assumptions.marketRate, money) + ' ' + T.perThaan], [T.machines, machText],
+    [T.singeRate, (singeUsed.length ? singeUsed : [m.assumptions.singeingRate]).map(function (x) { return digits(money(x)); }).join(' / ') + ' ' + T.perThaan], [T.currency, T.currencyVal],
   ];
   rect(MX, gy, CW, gh * 2, LABFILL);
   line(MX, gy + gh, W - MX, gy + gh, GRID, 0.6);
@@ -1792,7 +1809,7 @@ function reportSvg(m) {
   heading(MX, sy, SW, T.summary);
   var rows = [
     [T.thaanRow, digits(num(tot.thaan))],
-    [T.factoryRow(digits(m.assumptions.totalMachines)), digits(money(tot.total))],
+    [T.factoryRow(machText), digits(money(tot.total))],
     [T.myRow, digits(money(tot.my))],
     [T.twoRow, digits(money(tot.two))],
     [T.singRow, digits(money(tot.sPay))],
@@ -1845,9 +1862,10 @@ function reportSvg(m) {
   m.weeks.forEach(function (w, i) {
     var y = tA + hA + i * rA, ty2 = y + 21;
     if (i) line(MX, y, W - MX, y, GRID, 0.5);
-    text(colX[0] + 8, ty2, esc(T.week + ' ' + digits(i + 1)), 11, 600, INK);
+    text(colX[0] + 8, ty2 - 5, esc(T.week + ' ' + digits(i + 1)), 11, 600, INK);
+    if (Number(w.totalPieces) > 0) text(colX[0] + 8, ty2 + 7, esc(digits(w.machines || m.assumptions.totalMachines) + ' ' + (m.lang === 'bn' ? 'মেশিন' : 'machines')), 8.4, 400, MUTE);
     text(colX[1] + 8, ty2, esc(digits(w.date)), 11, 400, INK);
-    [num(w.totalPieces), num(w.weeklyThaan), money(m.assumptions.marketRate), money(w.totalProfit), money(w.myProfit), money(w.twoMachineProfit), money(w.combinedProfit)].forEach(function (v, k) {
+    [num(w.totalPieces), num(w.weeklyThaan), money(w.rate || m.assumptions.marketRate), money(w.totalProfit), money(w.myProfit), money(w.twoMachineProfit), money(w.combinedProfit)].forEach(function (v, k) {
       var ci = k + 2;
       text(colX[ci + 1] - 8, ty2, esc(digits(v)), 11, ci === 8 ? 700 : 400, INK, 'end');
     });
@@ -2021,7 +2039,7 @@ function nfmt(v) { return localDigits(Math.round(Number(v) || 0).toLocaleString(
 function avgOf(list) { const a = list.map(Number).filter(v => v > 0); return a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0; }
 
 // In-page confirm box (the Android shell has no native JS dialogs)
-function askConfirm(msg) {
+function askConfirm(msg, yesText, noText) {
   return new Promise(resolve => {
     const ov = document.createElement('div');
     ov.className = 'dlg-ov';
@@ -2032,8 +2050,8 @@ function askConfirm(msg) {
     p.textContent = msg;
     const row = document.createElement('div');
     row.className = 'dlg-btns';
-    const no = document.createElement('button'); no.type = 'button'; no.className = 'dlg-no'; no.textContent = t('oddNo');
-    const yes = document.createElement('button'); yes.type = 'button'; yes.className = 'dlg-yes'; yes.textContent = t('oddYes');
+    const no = document.createElement('button'); no.type = 'button'; no.className = 'dlg-no'; no.textContent = noText || t('oddNo');
+    const yes = document.createElement('button'); yes.type = 'button'; yes.className = 'dlg-yes'; yes.textContent = yesText || t('oddYes');
     const done = v => { ov.remove(); resolve(v); };
     no.onclick = () => done(false);
     yes.onclick = () => done(true);
@@ -2591,7 +2609,33 @@ async function saveAssumptions() {
   const bigChange = (a, b) => Number(a) > 0 && Math.abs(b - Number(a)) / Number(a) > 0.5;
   if (bigChange(oldA.marketRate, marketRate) && !(await askConfirm(t('oddRate', t('assumpMarket'), localDigits(oldA.marketRate), localDigits(marketRate))))) return;
   if (bigChange(oldA.singeingRate, singeingRate) && !(await askConfirm(t('oddRate', t('assumpSingeing'), localDigits(oldA.singeingRate), localDigits(singeingRate))))) return;
-  await pushAction({ action: 'updateAssumptions', marketRate, totalMachines, singeingRate }, {
+  // a week saved today can take the new numbers too
+  const today = new Date().toDateString();
+  const latestToday = (list, field) => {
+    let best = -1;
+    list.forEach((x, i) => {
+      if (Number(x[field]) > 0 && x.savedAt > 1 && new Date(x.savedAt).toDateString() === today && (best < 0 || x.savedAt > list[best].savedAt)) best = i;
+    });
+    return best;
+  };
+  let applyWeek = null, applySinge = null;
+  const changedM = totalMachines !== Number(oldA.totalMachines), changedR = marketRate !== Number(oldA.marketRate);
+  const wi = latestToday(data.weeks, 'totalPieces');
+  if (wi >= 0) {
+    const w = data.weeks[wi], o = { index: wi + 1 };
+    if (changedM && Number(w.machines) !== totalMachines) o.machines = totalMachines;
+    if (changedR && Number(w.rate) !== marketRate) o.rate = marketRate;
+    if (o.machines || o.rate) applyWeek = o;
+  }
+  const si = latestToday(data.singeing, 'singedThaan');
+  if (si >= 0 && singeingRate !== Number(oldA.singeingRate) && Number(data.singeing[si].rate) !== singeingRate) applySinge = { index: si + 1, rate: singeingRate };
+  if (applyWeek || applySinge) {
+    const names = [];
+    if (applyWeek) names.push(t('weekLabel', localDigits(applyWeek.index)));
+    if (applySinge && !(applyWeek && applyWeek.index === applySinge.index)) names.push(t('weekLabel', localDigits(applySinge.index)));
+    if (!(await askConfirm(t('applyAsk', names.join(', ')), t('yes'), t('no')))) { applyWeek = null; applySinge = null; }
+  }
+  await pushAction({ action: 'updateAssumptions', marketRate, totalMachines, singeingRate, applyWeek, applySinge }, {
     key: 'assump',
     lockIds: ['assump-market', 'assump-machines', 'assump-singeing'],
     apply: () => { Object.assign(data.assumptions, { marketRate, totalMachines, singeingRate }); },
@@ -2618,6 +2662,14 @@ function renderProduction() {
           <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">মোট পিস (Total Pieces)</label>
           ${lockBox('prod-pieces-' + i, w.totalPieces, 'input-field text-sm font-semibold w-full', t('piecesPlaceholder'))}
         </div>
+        ${hasPcs(w) ? `<div>
+          <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">${t('wkMachines')}</label>
+          ${lockBox('prod-mach-' + i, w.machines, 'input-field text-sm font-semibold w-full', '')}
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">${t('wkRate')}</label>
+          ${lockBox('prod-rate-' + i, w.rate, 'input-field text-sm font-semibold w-full', '', '', 'decimal')}
+        </div>` : ''}
       </div>
       <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs mb-5 bg-white/50 p-4 rounded-xl border border-slate-200/60">
         <div><span class="text-slate-500 block text-[10px] uppercase font-bold">${t('statThaan')}</span> <b class="text-brand-900 text-sm font-extrabold">${hasPcs(w) ? w.weeklyThaan : dash}</b></div>
@@ -2649,11 +2701,16 @@ async function saveWeek(i) {
     const others = data.weeks.filter((w, j) => j !== i).map(w => w.totalPieces);
     if (!(await passCheck(oddCheck(t('lblPieces'), pv, others, row.totalPieces)))) return;
   }
-  const saved = await pushAction({ action: 'updateWeek', weekIndex: i + 1, date, totalPieces }, {
+  // only send machine / rate when changed in this card
+  const changed = (id, old) => { const el = document.getElementById(id); const v = el ? Number(el.value) : 0; return v > 0 && v !== Number(old) ? v : undefined; };
+  const machines = changed('prod-mach-' + i, row.machines), rate = changed('prod-rate-' + i, row.rate);
+  const saved = await pushAction({ action: 'updateWeek', weekIndex: i + 1, date, totalPieces, machines, rate }, {
     key: 'week-' + i,
-    lockIds: ['prod-date-' + i, 'prod-pieces-' + i],
+    lockIds: ['prod-date-' + i, 'prod-pieces-' + i, 'prod-mach-' + i, 'prod-rate-' + i],
     apply: () => {
       row.date = date; row.totalPieces = totalPieces;
+      if (machines) row.machines = machines;
+      if (rate) row.rate = rate;
       if (clearing) { row.weeklyThaan = 0; row.totalProfit = 0; row.myProfit = 0; row.twoMachineProfit = 0; row.combinedProfit = 0; }
     },
   });
@@ -2939,7 +2996,8 @@ function renderSingeing() {
         <div class="font-bold text-brand-900 text-base">${t('weekLabel', s.week)}</div>
         <div class="text-xs text-slate-600 font-medium mt-0.5">${s.date} · ${t('payLabel')} <span class="font-extrabold text-brand-900">${Number(s.singedThaan) > 0 ? fmtBDT(s.pay) : '—'}</span></div>
       </div>
-      <div class="flex gap-3 w-full sm:w-auto">
+      <div class="flex gap-3 w-full sm:w-auto items-end">
+        ${Number(s.singedThaan) > 0 ? `<div class="w-24"><span class="block text-[10px] font-bold text-slate-500 uppercase mb-1">${t('wkSingeRate')}</span>${lockBox('sing-rate-' + i, s.rate, 'input-field text-sm font-bold w-full', '', '', 'decimal')}</div>` : ''}
         ${lockBox('sing-' + i, s.singedThaan, 'input-field text-sm font-bold w-full', t('singedPlaceholder'), 'sing')}
         <button class="glass-btn-primary font-bold text-xs px-6 py-2.5 rounded-xl whitespace-nowrap" data-save="sing-${i}" onclick="saveSingeing(${i})">${t('btnSave')}</button>
       </div>
@@ -2961,10 +3019,12 @@ async function saveSingeing(i) {
     const others = data.singeing.filter((x, j) => j !== i).map(x => x.singedThaan);
     if (!(await passCheck(oddCheck(t('lblSinged'), nv, others, row.singedThaan)))) return;
   }
-  await pushAction({ action: 'updateSingeing', weekIndex: i + 1, singedThaan }, {
+  const rEl = document.getElementById('sing-rate-' + i);
+  const rate = rEl && Number(rEl.value) > 0 && Number(rEl.value) !== Number(row.rate) ? Number(rEl.value) : undefined;
+  await pushAction({ action: 'updateSingeing', weekIndex: i + 1, singedThaan, rate }, {
     key: 'sing-' + i,
-    lockIds: ['sing-' + i],
-    apply: () => { row.singedThaan = singedThaan; if (clearing) row.pay = 0; },
+    lockIds: ['sing-' + i, 'sing-rate-' + i],
+    apply: () => { row.singedThaan = singedThaan; if (rate) row.rate = rate; if (clearing) row.pay = 0; },
   });
 }
 
