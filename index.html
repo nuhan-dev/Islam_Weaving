@@ -26,6 +26,8 @@ window.__DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbxVW_dj5K0oL0g2L
   window.fetch = function (url, opts) {
     if (!isScript(url)) return rawFetch(url, opts);
     var sent = token();
+    // লগইন ছাড়া সার্ভারে যাওয়ার দরকার নেই
+    if (!sent) return Promise.resolve(new Response('{"ok":false,"error":"auth"}', { headers: { 'Content-Type': 'application/json' } }));
     if (opts && String(opts.method).toUpperCase() === 'POST') {
       try { var b = JSON.parse(opts.body); b.token = sent; opts = Object.assign({}, opts, { body: JSON.stringify(b) }); } catch (e) {}
     } else {
@@ -166,6 +168,13 @@ window.__DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbxVW_dj5K0oL0g2L
       b.onclick = function (e) { e.preventDefault(); var i = b.previousElementSibling, hidden = i.type === 'password'; i.type = hidden ? 'text' : 'password'; b.textContent = hidden ? 'Hide' : 'Show'; };
     });
     if (name === 'devices') loadDevices(box);
+    if (name === 'login') {
+      warm();
+      var phone = box.querySelector('[data-f=phone]'), pin = box.querySelector('[data-f=pin]'), go = box.querySelector('[data-act=authLogin]');
+      // সাইন ইন নিজে থেকে: ১১ সংখ্যার নম্বর আর ৪ সংখ্যার PIN হলেই
+      phone.oninput = function () { if (phone.value.length === 11) pin.focus(); };
+      pin.oninput = function () { if (/^\d{4}$/.test(pin.value) && phone.value.length === 11 && !go.disabled) go.click(); };
+    }
     var p = pending();
     if (p && p.view === name) {
       var ph = box.querySelector('[data-f=phone]');
@@ -173,6 +182,21 @@ window.__DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbxVW_dj5K0oL0g2L
       var m = box.querySelector('[data-msg]'); m.className = 'lk-msg ok'; m.textContent = 'Code sent. Check the Gmail inbox.';
     }
     box.onkeydown = function (e) { if (e.key === 'Enter') { var m = box.querySelector('.lk-btn:not(.lk-second)'); if (m && !m.disabled) m.click(); } };
+  }
+
+  // open the dashboard at once, without reloading the page
+  function enter(json) {
+    if (typeof window.applyData !== 'function') { location.reload(); return; }
+    show('close');
+    if (json && Array.isArray(json.weeks)) window.applyData(json);
+    else window.fetchFromSheet();
+  }
+
+  var warmed = false;
+  function warm() {
+    if (warmed) return;
+    warmed = true;
+    rawFetch(scriptUrl_(), { method: 'POST', body: JSON.stringify({ action: 'authPing' }) }).catch(function () {});
   }
 
   function run(action, box, btn) {
@@ -192,8 +216,8 @@ window.__DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbxVW_dj5K0oL0g2L
       }
       if (action === 'authLogoutAll') { lockOut(); return; }
       forget();
-      try { localStorage.setItem(KEY, j.token); } catch (e) {}
-      location.reload();
+      try { localStorage.setItem(KEY, j.token); } catch (e) { msg.textContent = 'This browser cannot save the sign-in.'; return; }
+      enter(j.data);
     }).catch(function () { btn.disabled = false; msg.className = 'lk-msg'; msg.textContent = 'No connection. Check your internet.'; });
   }
 
