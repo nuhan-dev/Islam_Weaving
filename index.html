@@ -911,10 +911,46 @@ button, a, .nav-tab { touch-action: manipulation; }
 .cyc-btn { display: block; width: 100%; margin-top: 14px; border: 0; border-radius: 16px; padding: 14px 16px; white-space: normal; text-align: center; font-size: 15px; font-weight: 800; line-height: 1.3; color: #fff; background: linear-gradient(135deg, #1a7a5c 0%, #0f5c46 100%); box-shadow: 0 4px 12px rgba(15,92,70,.32); }
 .cyc-btn:active { transform: scale(.98); box-shadow: 0 2px 6px rgba(15,92,70,.3); }
 .cyc-btn[disabled], .cyc-btn.is-saving { opacity: .7; }
-.set-row { display:flex; align-items:center; gap:14px; width:100%; padding:14px 0; border-top:1px solid #ece6d6; text-align:left; }
-.set-ico { flex:none; display:flex; align-items:center; justify-content:center; width:42px; height:42px; border-radius:13px; color:#fff; }
+#settings-url:disabled { opacity:1; -webkit-text-fill-color:#5b5543; pointer-events:none; -webkit-user-select:none; user-select:none; }
+.set-row { position:relative; overflow:hidden; display:flex; align-items:center; gap:14px; width:calc(100% + 16px); margin:0 -8px; padding:13px 8px; border-top:1px solid #ece6d6; text-align:left; -webkit-tap-highlight-color:transparent; }
+.set-ico { position:relative; flex:none; display:flex; align-items:center; justify-content:center; width:50px; height:50px; border-radius:17px; color:#fff; background:linear-gradient(145deg,var(--a),var(--b)); box-shadow:0 7px 14px -5px var(--b), inset 0 1px 1px rgba(255,255,255,.55), inset 0 -3px 6px rgba(0,0,0,.12); }
+.set-ico::before { content:''; position:absolute; inset:2px 3px 52% 3px; border-radius:15px 15px 10px 10px; background:linear-gradient(rgba(255,255,255,.38),rgba(255,255,255,.04)); }
+.set-ico svg { position:relative; overflow:visible; filter:drop-shadow(0 1.5px 1px rgba(0,0,0,.22)); }
+.set-ico svg * { transform-box:view-box; transform-origin:12px 12px; }
+.set-ico .soft { fill:#fff; fill-opacity:.32; }
 .set-text { flex:1; min-width:0; } .set-text b { display:block; font-size:15px; color:#2b2416; } .set-text small { display:block; font-size:12px; color:#6b6350; }
-.set-go { font-size:24px; color:#a89c7c; }
+.set-go { flex:none; display:flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:50%; background:#f3eee0; color:#8a7d5c; font-size:20px; line-height:1; padding-bottom:3px; }
+.set-row::after { content:''; position:absolute; left:33px; top:50%; width:50px; height:50px; margin:-25px 0 0 -25px; border-radius:50%; background:var(--a); opacity:0; pointer-events:none; }
+.set-row.go::after { animation:setWave .55s ease-out; }
+.set-row.go .set-ico { animation:setPop .55s cubic-bezier(.3,1.6,.5,1); }
+.set-row.go .set-text { animation:setNudge .5s ease; }
+.set-row.go .set-go { animation:setArrow .5s ease; background:var(--b); color:#fff; }
+.set-row.go .an-shield { animation:setFlip .55s ease; }
+.set-row.go .an-check { stroke-dasharray:12; animation:setDraw .55s ease; }
+.set-row.go .an-l1 { animation:setLinkA .55s ease; } .set-row.go .an-l2 { animation:setLinkB .55s ease; }
+.set-row.go .an-coin { animation:setCoin .55s ease; }
+.set-row.go .an-globe { animation:setSpin .55s ease-in-out; }
+.set-row.go .an-phone { animation:setShake .55s ease; }
+.set-row.go .an-dl { animation:setDrop .55s ease; }
+.set-row.go .an-i { animation:setHop .55s ease; }
+.set-enter { animation:setIn .32s cubic-bezier(.2,.8,.2,1); }
+.set-menu-enter .set-row { animation:setRise .34s cubic-bezier(.2,.8,.2,1) backwards; animation-delay:calc(var(--n) * 45ms); }
+@keyframes setPop { 25%{transform:scale(.82) rotate(-8deg)} 60%{transform:scale(1.18) rotate(5deg)} }
+@keyframes setWave { from{opacity:.28;transform:scale(.4)} to{opacity:0;transform:scale(14)} }
+@keyframes setNudge { 45%{transform:translateX(6px)} }
+@keyframes setArrow { 50%{transform:translateX(6px) scale(1.15)} }
+@keyframes setFlip { 50%{transform:scaleX(.15)} }
+@keyframes setDraw { from{stroke-dashoffset:12} 35%{stroke-dashoffset:12} to{stroke-dashoffset:0} }
+@keyframes setLinkA { 45%{transform:translate(2.5px,-2.5px)} 75%{transform:translate(-1px,1px)} }
+@keyframes setLinkB { 45%{transform:translate(-2.5px,2.5px)} 75%{transform:translate(1px,-1px)} }
+@keyframes setCoin { 50%{transform:translateY(-3px) scaleX(-1)} }
+@keyframes setSpin { to{transform:rotate(360deg)} }
+@keyframes setShake { 20%,60%{transform:rotate(-16deg)} 40%,80%{transform:rotate(16deg)} }
+@keyframes setDrop { 40%{transform:translateY(3px)} 70%{transform:translateY(-2px)} }
+@keyframes setHop { 35%{transform:translateY(-4px)} 65%{transform:translateY(1px)} }
+@keyframes setIn { from{opacity:0;transform:translateX(34px)} }
+@keyframes setRise { from{opacity:0;transform:translateY(16px) scale(.97)} }
+@media (prefers-reduced-motion: reduce) { .set-row.go, .set-row.go *, .set-row.go::after, .set-enter, .set-menu-enter .set-row { animation:none !important; } }
 .set-back { min-height:44px; font-weight:800; font-size:15px; color:#14684f; }
 </style>
 </head>
@@ -2628,7 +2664,7 @@ function lockBox(id, saved, cls, placeholder, extra, kind) {
   const editing = has && unlockedFields.has(id);
   const locked = has && !editing;
   return `<div class="lock-wrap${extra ? ' ' + extra : ''}${editing ? ' is-editing' : ''}">
-    <input class="${cls}${locked ? ' is-locked' : ''}" id="${id}" type="${isText ? 'text' : 'number'}"${isText ? '' : (isDec ? ' inputmode="decimal" step="any"' : ' inputmode="numeric" step="any"')} value="${has ? saved : ''}"${locked ? ' readonly' : ''} />
+    <input class="${cls}${locked ? ' is-locked' : ''}" id="${id}" type="${isText ? 'text' : 'number'}"${isText ? '' : (isDec ? ' inputmode="decimal" step="any"' : ' inputmode="numeric" step="any"')} value="${has ? saved : ''}"${locked ? (id === 'settings-url' ? ' readonly disabled' : ' readonly') : ''} />
     ${has ? `<button type="button" class="pen-btn" onclick="togglePen('${id}')" aria-label="${t('editLabel')}">${PEN_SVG}${CLOSE_SVG}</button>` : ''}
   </div>`;
 }
@@ -2641,11 +2677,13 @@ function togglePen(id) {
     unlockedFields.delete(id);
     el.value = el.defaultValue;
     el.readOnly = true;
+    if (id === 'settings-url') { el.blur(); el.disabled = true; }
     el.classList.add('is-locked');
     wrap.classList.remove('is-editing');
   } else {
     unlockedFields.add(id);
     el.readOnly = false;
+    el.disabled = false;
     el.classList.remove('is-locked');
     wrap.classList.add('is-editing');
     el.focus();
@@ -3455,12 +3493,12 @@ function renderSettings() {
 
   const bn = lang === 'bn', tx = (b, e) => bn ? b : e;
   const items = [
-    ['security', '#14684f', 'shield', tx('নিরাপত্তা', 'Security'), tx('ডিভাইস, PIN, ফোন ও Gmail', 'Devices, PIN, phone and Gmail')],
-    ['sheet', '#1f7a8c', 'link', tx('শিট সংযোগ', 'Sheet connection'), tx('Apps Script লিংক ও সিঙ্ক', 'Apps Script link and sync')],
-    ['wages', '#b7791f', 'money', tx('মজুরির তালিকা', 'Wage charts'), tx('রেট দেখা ও বদলানো', 'View and edit rates')],
-    ['lang', '#6b5b95', 'globe', t('languageTitle'), bn ? t('langBangla') : t('langEnglish')],
-    deferredPrompt ? ['install', '#3f6db5', 'phone', t('installTitle'), ''] : null,
-    ['about', '#6b7280', 'info', tx('অ্যাপ সম্পর্কে', 'About'), '']
+    ['security', ['#2fbf8a','#0f6b4d'], 'shield', tx('নিরাপত্তা', 'Security'), tx('ডিভাইস, PIN, ফোন ও Gmail', 'Devices, PIN, phone and Gmail')],
+    ['sheet', ['#36c5e0','#13718f'], 'link', tx('শিট সংযোগ', 'Sheet connection'), tx('Apps Script লিংক ও সিঙ্ক', 'Apps Script link and sync')],
+    ['wages', ['#ffc445','#d97b0d'], 'money', tx('মজুরির তালিকা', 'Wage charts'), tx('রেট দেখা ও বদলানো', 'View and edit rates')],
+    ['lang', ['#a98bf5','#5b3fb5'], 'globe', t('languageTitle'), bn ? t('langBangla') : t('langEnglish')],
+    deferredPrompt ? ['install', ['#5fa0ff','#2b58c4'], 'phone', t('installTitle'), ''] : null,
+    ['about', ['#ff8aa0','#cf3b63'], 'info', tx('অ্যাপ সম্পর্কে', 'About'), '']
   ].filter(Boolean);
   if (!items.some(x => x[0] === settingsView)) settingsView = null;
   const box = (title, desc, body) => `<div class="glass-card p-6"><h2 class="font-bold text-brand-900 text-base mb-1">${title}</h2><p class="text-xs text-slate-600 mb-4 font-medium">${desc}</p>${body}</div>`;
@@ -3473,17 +3511,33 @@ function renderSettings() {
   if (settingsView === 'install') body = box(t('installTitle'), t('installDesc'), `<button class="glass-btn-primary font-bold text-xs py-3 px-6 rounded-xl" onclick="installApp()">${t('installBtn')}</button>`);
   if (settingsView === 'about') body = aboutCardHTML();
 
-  const menu = `<div class="glass-card" style="padding:6px 16px">${items.map((x, n) => `<button type="button" class="set-row" onclick="openSettings('${x[0]}')"${n ? '' : ' style="border-top:0"'}>
-      <span class="set-ico" style="background:${x[1]}">${setIcon(x[2])}</span><span class="set-text"><b>${x[3]}</b>${x[4] ? `<small>${x[4]}</small>` : ''}</span><span class="set-go">›</span></button>`).join('')}</div>`;
+  const enter = settingsAnim; settingsAnim = false;
+  const menu = `<div class="glass-card${enter ? ' set-menu-enter' : ''}" style="padding:6px 16px">${items.map((x, n) => `<button type="button" class="set-row" onclick="tapSetting(this,'${x[0]}')" style="--a:${x[1][0]};--b:${x[1][1]};--n:${n}${n ? '' : ';border-top:0'}">
+      <span class="set-ico">${setIcon(x[2])}</span><span class="set-text"><b>${x[3]}</b>${x[4] ? `<small>${x[4]}</small>` : ''}</span><span class="set-go">›</span></button>`).join('')}</div>`;
   const back = `<button type="button" class="set-back" onclick="openSettings(null)">‹ ${tx('সেটিংস', 'Settings')}</button>`;
-  el.innerHTML = `<div class="space-y-4">${settingsView ? back + body : menu}<div id="wages-box"${settingsView === 'wages' ? '' : ' style="display:none"'}></div></div>`;
+  el.innerHTML = `<div class="space-y-4">${settingsView ? `<div class="space-y-4${enter ? ' set-enter' : ''}">${back + body}</div>` : menu}<div id="wages-box"${settingsView === 'wages' ? '' : ' style="display:none"'}></div></div>`;
   renderWages();
+  const wb = document.getElementById('wages-box');
+  if (enter && settingsView === 'wages' && wb) wb.classList.add('set-enter');
 }
 
-let settingsView = null;
+let settingsView = null, settingsAnim = false, settingsBusy = false;
+// Play the row's animation first, then open the option
+function tapSetting(row, view) {
+  if (settingsBusy) return;
+  if (reduceMotion()) { openSettings(view); return; }
+  settingsBusy = true;
+  row.classList.add('go');
+  setTimeout(() => {
+    settingsBusy = false;
+    row.classList.remove('go');
+    openSettings(view);
+  }, 480);
+}
 function openSettings(view) {
   if (view === 'security') { window.openSecurity(); return; }
   settingsView = view;
+  settingsAnim = true;
   unlockedFields.delete('settings-url');
   if (document.activeElement) document.activeElement.blur();
   renderSettings();
@@ -3491,14 +3545,14 @@ function openSettings(view) {
 }
 function setIcon(name) {
   const p = {
-    shield: '<path d="M12 3l8 3v6c0 4.5-3.4 7.8-8 9-4.6-1.2-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
-    link: '<path d="M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5"/><path d="M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5"/>',
-    money: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
-    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
-    phone: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
-    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>'
+    shield: '<g class="an-shield"><path class="soft" d="M12 2.5l8 3V11.5c0 4.7-3.4 8.3-8 10-4.6-1.7-8-5.300-8-10V5.500z"/><path class="an-check" d="M8.500 11.800l2.500 2.500 4.500-4.800"/></g>',
+    link: '<path class="an-l1" d="M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5"/><path class="an-l2" d="M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5"/>',
+    money: '<g class="an-coin"><rect class="soft" x="2.500" y="5.500" width="19" height="13" rx="3"/><circle cx="12" cy="12" r="3.200"/><path d="M5.800 12h.01M18.200 12h.01"/></g>',
+    globe: '<g class="an-globe"><circle class="soft" cx="12" cy="12" r="9.500"/><path d="M2.500 12h19M12 2.500c3.800 3.500 3.800 15.500 0 19M12 2.500c-3.800 3.500-3.800 15.500 0 19"/></g>',
+    phone: '<g class="an-phone"><rect class="soft" x="6" y="2.500" width="12" height="19" rx="3"/><path d="M10.500 18.500h3"/><path class="an-dl" d="M12 6.500v7M9 11l3 3 3-3"/></g>',
+    info: '<circle class="soft" cx="12" cy="12" r="9.500"/><path class="an-i" d="M12 11v6M12 7.200h.01"/>'
   }[name];
-  return `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  return `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 }
 
 function saveSettings() {
