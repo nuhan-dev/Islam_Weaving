@@ -959,6 +959,18 @@ button, a, .nav-tab { touch-action: manipulation; }
 @keyframes setIn { from{opacity:0;transform:translateX(34px)} }
 @keyframes setRise { from{opacity:0;transform:translateY(16px) scale(.97)} }
 @media (prefers-reduced-motion: reduce) { .set-row.go, .set-row.go *, .set-row.go::after, .set-enter, .set-menu-enter .set-row { animation:none !important; } }
+/* Quick, smooth motion */
+.set-row { transition:transform .12s ease, background-color .12s ease; border-radius:14px; }
+.set-row:active { transform:scale(.975); background:#f6f1e3; }
+.set-row.go::after, .set-row.go .set-text, .set-row.go .set-go, .set-row.go .set-ico svg * { animation:none !important; }
+.set-row.go .set-ico { animation:quickPop .2s ease-out; }
+.set-enter { animation:quickSlide .18s cubic-bezier(.2,.8,.2,1); }
+.set-menu-enter .set-row { animation:quickUp .2s cubic-bezier(.2,.8,.2,1) backwards; animation-delay:calc(var(--n) * 20ms); }
+.reveal { animation-duration:.22s !important; animation-delay:calc(var(--i) * 22ms) !important; }
+@keyframes quickPop { 50% { transform:scale(1.1); } }
+@keyframes quickSlide { from { opacity:0; transform:translateX(18px); } }
+@keyframes quickUp { from { opacity:0; transform:translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .set-row { transition:none; } .set-enter, .set-menu-enter .set-row, .set-row.go .set-ico, .reveal { animation:none !important; } }
 .set-back { min-height:44px; font-weight:800; font-size:15px; color:#14684f; }
 </style>
 </head>
@@ -3540,7 +3552,7 @@ function tapSetting(row, view) {
     settingsBusy = false;
     row.classList.remove('go');
     openSettings(view);
-  }, 480);
+  }, 110);
 }
 function openSettings(view) {
   if (view === 'security') { window.openSecurity(); return; }
@@ -3599,7 +3611,19 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && scriptUrl && navigator.onLine && Date.now() - lastSync > 60000) fetchFromSheet();
 });
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {}); });
+
+  // Auto update: check on open, on return to the app and every minute; reload once a new version is ready
+  let stale = false;
+  const sw = navigator.serviceWorker;
+  const check = () => { if (!document.hidden && sw.controller) sw.controller.postMessage('check'); };
+  const busy = () => pendingSaves.size > 0 || !!wageEdit || !!document.querySelector('.dlg-ov') ||
+    /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName);
+  const apply = () => { if (stale && !busy()) { stale = false; location.reload(); } };
+  sw.addEventListener('message', e => { if (e.data === 'updated') { stale = true; apply(); } });
+  window.addEventListener('load', check);
+  document.addEventListener('visibilitychange', () => { check(); apply(); });
+  setInterval(() => { check(); apply(); }, 60000);
 }
 
 // Material-style touch ripple
