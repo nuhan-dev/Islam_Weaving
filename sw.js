@@ -1,6 +1,6 @@
 // Islam Weaving — service worker: instant app shell + offline fallback.
 // Google Apps Script (sheet sync) requests are never cached or touched.
-const VERSION = 'iwf-v46';
+const VERSION = 'iwf-v47';
 const SHELL = ['./', 'index.html', 'logo-v5.png', 'icon-v5-512.png', 'manifest.json'];
 
 self.addEventListener('install', event => {
