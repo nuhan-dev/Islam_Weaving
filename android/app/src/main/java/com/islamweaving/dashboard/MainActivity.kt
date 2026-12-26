@@ -86,14 +86,10 @@ class MainActivity : Activity() {
         super.onPause()
     }
 
-    // Back: from another tab go to the Summary tab first, then leave the app
+    // Back: return to the previous screen; leave the app when there is none
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        val js = "(function(){var a=document.querySelector('.nav-tab.active');" +
-            "if(a&&a.dataset.tab!=='dashboard'){document.querySelector('[data-tab=dashboard]').click();return 'tab';}return 'exit';})()"
-        web.evaluateJavascript(js) { result ->
-            if (result == null || !result.contains("tab")) finish()
-        }
+        if (web.canGoBack()) web.goBack() else finish()
     }
 
     override fun onDestroy() {
