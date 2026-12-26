@@ -13,8 +13,146 @@
 <link rel="apple-touch-icon" href="icon-v5-192.png" />
 <link rel="icon" type="image/png" href="logo-v5.png" />
 <script>
-// Start the sheet request as early as possible (before the rest of the page is parsed)
 window.__DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbxVW_dj5K0oL0g2LAj055Nw2be6bfSNAdCFsZgMEQDDxhnfDPSYOpoaSl_tf-YU4MBMYA/exec';
+</script>
+<script>
+// লগইন: যাচাই হয় Apps Script-এ; এই ফোনে শুধু একটা token থাকে
+(function () {
+  var KEY = 'iwfToken', rawFetch = window.fetch.bind(window);
+  function token() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+  function scriptUrl_() { try { return localStorage.getItem('appsScriptUrl') || window.__DEFAULT_URL; } catch (e) { return window.__DEFAULT_URL; } }
+  function isScript(u) { return String(u).indexOf('https://script.google.com/macros/') === 0; }
+
+  window.fetch = function (url, opts) {
+    if (!isScript(url)) return rawFetch(url, opts);
+    var sent = token();
+    if (opts && String(opts.method).toUpperCase() === 'POST') {
+      try { var b = JSON.parse(opts.body); b.token = sent; opts = Object.assign({}, opts, { body: JSON.stringify(b) }); } catch (e) {}
+    } else {
+      url = url + (String(url).indexOf('?') < 0 ? '?' : '&') + 'token=' + encodeURIComponent(sent);
+    }
+    return rawFetch(url, opts).then(function (r) {
+      r.clone().json().then(function (j) { if (j && j.error === 'auth' && sent === token()) lockOut(); }).catch(function () {});
+      return r;
+    });
+  };
+
+  // বাতিল হওয়া ফোনে জমা থাকা হিসাবও মুছে দিই
+  function lockOut() {
+    try {
+      var had = token();
+      Object.keys(localStorage).forEach(function (k) { if (['appLang', 'reportLang', 'appsScriptUrl'].indexOf(k) < 0) localStorage.removeItem(k); });
+      if (had) { location.reload(); return; }
+    } catch (e) {}
+    show('login');
+  }
+
+  var MSG = {
+    wrong: 'Wrong phone number or PIN.', wait: 'Too many wrong tries. Try again in 15 minutes.',
+    pin_blocked: 'This PIN is blocked. Tap "Forgot PIN" to create a new one.',
+    no_pin: 'No PIN yet. Tap "First time or forgot PIN" below.',
+    code_wait: 'Please wait before asking for another code (1 per minute, 10 per day).', code_wrong: 'That code is not correct.',
+    code_expired: 'The code has expired. Send a new one.', bad_pin: 'The PIN must be exactly 4 digits.',
+    bad_phone: 'Enter an 11-digit phone number.', bad_email: 'Enter a valid Gmail address.', empty: 'Enter a new number or Gmail.'
+  };
+
+  var PHONE = 'type="tel" inputmode="numeric" maxlength="11" autocomplete="tel" placeholder="01XXXXXXXXX"';
+  var PIN = 'type="password" inputmode="numeric" maxlength="4" placeholder="••••" data-pin';
+  var CODE = 'type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 digits"';
+  // [title, help text, items, links] ; items: f = field, a = main button, s = secondary button
+  var VIEWS = {
+    login: ['Welcome back', 'Sign in with your phone number and PIN.', [['f', 'phone', 'Phone number', PHONE], ['f', 'pin', 'PIN', PIN], ['a', 'authLogin', 'Sign in']], [['First time or forgot PIN', 'forgot']]],
+    forgot: ['Create your PIN', 'We email a code to the owner\'s Gmail to confirm it is you.', [['f', 'phone', 'Phone number', PHONE], ['s', 'authSendPinCode', 'Send code to Gmail'], ['f', 'code', 'Code from Gmail', CODE], ['f', 'pin', 'New 4-digit PIN', PIN], ['a', 'authSetPin', 'Save PIN and sign in']], [['Back to sign in', 'login']]],
+    manage: ['Security', 'Manage who can open this dashboard.', [], [['Change PIN', 'pin'], ['Change phone number or Gmail', 'contact'], ['Sign out all phones', 'logout'], ['Close', 'close']]],
+    pin: ['Change PIN', 'Other phones will be signed out.', [['f', 'oldPin', 'Current PIN', PIN], ['f', 'pin', 'New PIN', PIN], ['a', 'authChangePin', 'Save new PIN']], [['Back', 'manage']]],
+    contact: ['Phone and Gmail', 'The code goes to your current Gmail.', [['s', 'authSendContactCode', 'Send code to Gmail'], ['f', 'code', 'Code from Gmail', CODE], ['f', 'newPhone', 'New phone number (optional)', PHONE], ['f', 'newEmail', 'New Gmail (optional)', 'type="email" placeholder="name@gmail.com"'], ['a', 'authChangeContact', 'Save changes']], [['Back', 'manage']]],
+    logout: ['Sign out all phones?', 'Every phone, including this one, will need the PIN again.', [['a', 'authLogoutAll', 'Sign out all phones']], [['Cancel', 'manage']]]
+  };
+
+  // header band: a woven lungi check
+  var CSS = '#lockBoxScreen{position:fixed;inset:0;z-index:2147483647;overflow:auto;background:#f6f3ea;color:#1d2a25;font-family:inherit}' +
+    '#lockBoxScreen *{box-sizing:border-box}' +
+    '.lk-top{height:232px;padding:calc(env(safe-area-inset-top,0px) + 34px) 20px 0;text-align:center;color:#fff;background-color:#0f4d3b;' +
+    'background-image:repeating-linear-gradient(90deg,transparent 0 30px,rgba(232,179,75,.55) 30px 32px,transparent 32px 36px,rgba(255,255,255,.14) 36px 46px),repeating-linear-gradient(0deg,transparent 0 30px,rgba(232,179,75,.4) 30px 32px,transparent 32px 36px,rgba(0,0,0,.18) 36px 46px)}' +
+    '.lk-name{display:inline-block;background:#0f4d3b;padding:10px 18px;border-radius:6px;font-size:19px;font-weight:800;line-height:1.25}' +
+    '.lk-name small{display:block;font-size:12px;font-weight:500;opacity:.8}' +
+    '.lk-card{max-width:380px;margin:-96px auto 24px;width:calc(100% - 32px);background:#fff;border-radius:22px;padding:26px 22px 18px;box-shadow:0 18px 40px rgba(15,77,59,.16)}' +
+    '.lk-card h2{font-size:23px;font-weight:800;margin:0}.lk-help{margin:6px 0 4px;font-size:13.5px;color:#5d6a64;line-height:1.5}' +
+    '.lk-field{display:block;margin-top:14px;font-size:13px;font-weight:600}' +
+    '.lk-wrap{position:relative;display:block}' +
+    '.lk-field input{width:100%;margin-top:6px;height:50px;padding:0 14px;border:1.5px solid #d8d2c0;border-radius:12px;background:#fbfaf6;font-size:16px;color:#1d2a25}' +
+    '.lk-field input[data-pin]{letter-spacing:.5em;font-size:20px;padding-right:70px}' +
+    '.lk-eye{position:absolute;right:6px;top:12px;height:38px;padding:0 10px;font-size:12px;font-weight:700;color:#14684f}' +
+    '#lockBoxScreen input:focus,#lockBoxScreen button:focus-visible{outline:3px solid #e8b34b;outline-offset:1px}' +
+    '.lk-btn{display:block;width:100%;height:50px;margin-top:16px;border-radius:12px;font-size:15px;font-weight:700;background:#14684f;color:#fff}' +
+    '.lk-btn.lk-second{background:#eef5f1;color:#14684f;margin-top:12px;height:44px}.lk-btn:disabled{opacity:.55}' +
+    '.lk-msg{min-height:20px;margin:12px 0 0;font-size:13px;text-align:center;color:#b42318}.lk-msg.ok{color:#14684f}' +
+    '.lk-link{display:block;width:100%;min-height:44px;margin-top:4px;font-size:14px;font-weight:700;color:#14684f}';
+
+  function show(name) {
+    if (!document.body) { document.addEventListener('DOMContentLoaded', function () { show(name); }); return; }
+    var box = document.getElementById('lockBoxScreen');
+    if (name === 'close') { if (box) box.remove(); return; }
+    if (!box) {
+      box = document.createElement('div'); box.id = 'lockBoxScreen'; box.lang = 'en';
+      document.body.appendChild(box);
+    }
+    var v = VIEWS[name];
+    box.innerHTML = '<style>' + CSS + '</style><div class="lk-top"><div class="lk-name">Islam Weaving Factory<small>Raiganj, Sirajganj</small></div></div>' +
+      '<div class="lk-card"><h2>' + v[0] + '</h2><p class="lk-help">' + v[1] + '</p>' +
+      v[2].map(function (i) {
+        if (i[0] === 'f') return '<label class="lk-field">' + i[2] + '<span class="lk-wrap"><input data-f="' + i[1] + '" ' + i[3] + '>' + (i[3] === PIN ? '<button type="button" class="lk-eye">Show</button>' : '') + '</span></label>';
+        return '<button type="button" class="lk-btn' + (i[0] === 's' ? ' lk-second' : '') + '" data-act="' + i[1] + '">' + i[2] + '</button>';
+      }).join('') +
+      '<p class="lk-msg" data-msg role="status"></p>' +
+      v[3].map(function (l) { return '<button type="button" class="lk-link" data-go="' + l[1] + '">' + l[0] + '</button>'; }).join('') + '</div>';
+    box.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { show(b.dataset.go); }; });
+    box.querySelectorAll('[data-act]').forEach(function (b) { b.onclick = function () { run(b.dataset.act, box, b); }; });
+    box.querySelectorAll('.lk-eye').forEach(function (b) {
+      b.onclick = function (e) { e.preventDefault(); var i = b.previousElementSibling, hidden = i.type === 'password'; i.type = hidden ? 'text' : 'password'; b.textContent = hidden ? 'Hide' : 'Show'; };
+    });
+    box.onkeydown = function (e) { if (e.key === 'Enter') { var m = box.querySelector('.lk-btn:not(.lk-second)'); if (m && !m.disabled) m.click(); } };
+  }
+
+  function run(action, box, btn) {
+    var body = { action: action, token: token() }, msg = box.querySelector('[data-msg]');
+    box.querySelectorAll('[data-f]').forEach(function (i) { body[i.dataset.f] = i.value.trim(); });
+    btn.disabled = true; msg.className = 'lk-msg ok'; msg.textContent = 'Please wait…';
+    rawFetch(scriptUrl_(), { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).then(function (j) {
+      btn.disabled = false;
+      if (!j.ok) {
+        var code = String(j.error).replace('Error: ', '');
+        if (code === 'auth') { lockOut(); return; }
+        msg.className = 'lk-msg'; msg.textContent = MSG[code] || 'Something went wrong: ' + code; return;
+      }
+      if (action === 'authSendPinCode' || action === 'authSendContactCode') { msg.textContent = 'Code sent. Check the Gmail inbox.'; return; }
+      if (action === 'authLogoutAll') { lockOut(); return; }
+      try { localStorage.setItem(KEY, j.token); } catch (e) {}
+      location.reload();
+    }).catch(function () { btn.disabled = false; msg.className = 'lk-msg'; msg.textContent = 'No connection. Check your internet.'; });
+  }
+
+  if (!token()) show('login');
+
+  // সেটিংস পাতায় "নিরাপত্তা" বাটন
+  document.addEventListener('DOMContentLoaded', function () {
+    var panel = document.getElementById('panel-settings');
+    if (!panel) return;
+    function add() {
+      if (panel.querySelector('#secBtn')) return;
+      var b = document.createElement('button');
+      b.type = 'button'; b.id = 'secBtn'; b.textContent = '🔒 Security (PIN, phone, Gmail)';
+      b.style.cssText = 'display:block;width:100%;margin-top:16px;padding:14px;border-radius:14px;border:1px solid #c9bd9a;background:#fff;color:#2b2416;font-weight:700';
+      b.onclick = function () { show('manage'); };
+      panel.appendChild(b);
+    }
+    new MutationObserver(add).observe(panel, { childList: true });
+    add();
+  });
+})();
+</script>
+<script>
+// Start the sheet request as early as possible (before the rest of the page is parsed)
 (function () {
   try {
     var u = localStorage.getItem('appsScriptUrl') || window.__DEFAULT_URL;
