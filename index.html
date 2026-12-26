@@ -41,10 +41,54 @@ window.__DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbxVW_dj5K0oL0g2L
   function lockOut() {
     try {
       var had = token();
-      Object.keys(localStorage).forEach(function (k) { if (['appLang', 'reportLang', 'appsScriptUrl'].indexOf(k) < 0) localStorage.removeItem(k); });
+      Object.keys(localStorage).forEach(function (k) { if (['appLang', 'reportLang', 'appsScriptUrl', 'iwfDevice'].indexOf(k) < 0) localStorage.removeItem(k); });
       if (had) { location.reload(); return; }
     } catch (e) {}
     show('login');
+  }
+
+  function deviceId() {
+    try {
+      var d = localStorage.getItem('iwfDevice');
+      if (!d) { d = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); localStorage.setItem('iwfDevice', d); }
+      return d;
+    } catch (e) { return ''; }
+  }
+  function deviceName() {
+    var u = navigator.userAgent;
+    var os = /Android/.test(u) ? 'Android' : /iPhone|iPad/.test(u) ? 'iPhone / iPad' : /Windows/.test(u) ? 'Windows' : /Mac OS/.test(u) ? 'Mac' : /Linux/.test(u) ? 'Linux' : 'Unknown';
+    var app = /; wv\)/.test(u) ? 'App' : /Edg/.test(u) ? 'Edge' : /SamsungBrowser/.test(u) ? 'Samsung Internet' : /OPR/.test(u) ? 'Opera' : /Firefox|FxiOS/.test(u) ? 'Firefox' : /Chrome|CriOS/.test(u) ? 'Chrome' : /Safari/.test(u) ? 'Safari' : 'Browser';
+    var model = (u.match(/Android [\d.]+; ([^;)]+?)( Build|;|\))/) || [])[1];
+    return os + (model && model !== 'K' ? ' (' + model + ')' : '') + ', ' + app;
+  }
+  function esc(v) { return String(v).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function when(ms) { return new Date(ms).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }); }
+
+  function call(body) {
+    body.token = token(); body.deviceId = deviceId(); body.deviceName = deviceName();
+    return rawFetch(scriptUrl_(), { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); });
+  }
+
+  function loadDevices(box) {
+    var list = box.querySelector('[data-devices]'), msg = box.querySelector('[data-msg]');
+    msg.className = 'lk-msg ok'; msg.textContent = 'Loading…';
+    call({ action: 'authSessions' }).then(function (j) {
+      if (!j.ok) { if (String(j.error).indexOf('auth') >= 0) lockOut(); else msg.textContent = 'Could not load the list.'; return; }
+      msg.textContent = '';
+      list.innerHTML = j.sessions.map(function (x) {
+        return '<div class="lk-dev"><div><b>' + esc(x.dev) + (x.current ? ' <i>This phone</i>' : '') + '</b><span>Signed in ' + when(x.at) + '</span><span>Last used ' + when(x.last) + '</span></div>' +
+          '<button type="button" data-id="' + esc(x.id) + '">Sign out</button></div>';
+      }).join('');
+      list.querySelectorAll('[data-id]').forEach(function (b) {
+        b.onclick = function () {
+          if (b.textContent !== 'Confirm') { b.textContent = 'Confirm'; return; }   // second tap confirms
+          b.disabled = true;
+          call({ action: 'authRemoveSession', id: b.dataset.id }).then(function (r) {
+            if (r.ok && r.self) lockOut(); else loadDevices(box);
+          }).catch(function () { b.disabled = false; msg.className = 'lk-msg'; msg.textContent = 'No connection. Check your internet.'; });
+        };
+      });
+    }).catch(function () { msg.className = 'lk-msg'; msg.textContent = 'No connection. Check your internet.'; });
   }
 
   var MSG = {
@@ -63,9 +107,10 @@ window.__DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbxVW_dj5K0oL0g2L
   var VIEWS = {
     login: ['Welcome back', 'Sign in with your phone number and PIN.', [['f', 'phone', 'Phone number', PHONE], ['f', 'pin', 'PIN', PIN], ['a', 'authLogin', 'Sign in']], [['First time or forgot PIN', 'forgot']]],
     forgot: ['Create your PIN', 'We email a code to the owner\'s Gmail to confirm it is you.', [['f', 'phone', 'Phone number', PHONE], ['s', 'authSendPinCode', 'Send code to Gmail'], ['f', 'code', 'Code from Gmail', CODE], ['f', 'pin', 'New 4-digit PIN', PIN], ['a', 'authSetPin', 'Save PIN and sign in']], [['Back to sign in', 'login']]],
-    manage: ['Security', 'Manage who can open this dashboard.', [], [['Change PIN', 'pin'], ['Change phone number or Gmail', 'contact'], ['Sign out all phones', 'logout'], ['Close', 'close']]],
+    manage: ['Security', 'Manage who can open this dashboard.', [], [['Signed-in devices', 'devices'], ['Change PIN', 'pin'], ['Change phone number or Gmail', 'contact'], ['Sign out all phones', 'logout'], ['Close', 'close']]],
     pin: ['Change PIN', 'Other phones will be signed out.', [['f', 'oldPin', 'Current PIN', PIN], ['f', 'pin', 'New PIN', PIN], ['a', 'authChangePin', 'Save new PIN']], [['Back', 'manage']]],
     contact: ['Phone and Gmail', 'The code goes to your current Gmail.', [['s', 'authSendContactCode', 'Send code to Gmail'], ['f', 'code', 'Code from Gmail', CODE], ['f', 'newPhone', 'New phone number (optional)', PHONE], ['f', 'newEmail', 'New Gmail (optional)', 'type="email" placeholder="name@gmail.com"'], ['a', 'authChangeContact', 'Save changes']], [['Back', 'manage']]],
+    devices: ['Signed-in devices', 'Sign out any device you do not recognise, then change your PIN.', [], [['Back', 'manage']]],
     logout: ['Sign out all phones?', 'Every phone, including this one, will need the PIN again.', [['a', 'authLogoutAll', 'Sign out all phones']], [['Cancel', 'manage']]]
   };
 
@@ -87,6 +132,9 @@ window.__DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbxVW_dj5K0oL0g2L
     '.lk-btn{display:block;width:100%;height:50px;margin-top:16px;border-radius:12px;font-size:15px;font-weight:700;background:#14684f;color:#fff}' +
     '.lk-btn.lk-second{background:#eef5f1;color:#14684f;margin-top:12px;height:44px}.lk-btn:disabled{opacity:.55}' +
     '.lk-msg{min-height:20px;margin:12px 0 0;font-size:13px;text-align:center;color:#b42318}.lk-msg.ok{color:#14684f}' +
+    '.lk-dev{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #e8e3d4}' +
+    '.lk-dev b{display:block;font-size:14px}.lk-dev i{font-style:normal;font-size:11px;background:#eef5f1;color:#14684f;border-radius:6px;padding:2px 6px}' +
+    '.lk-dev span{display:block;font-size:12px;color:#5d6a64}.lk-dev button{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid #e3b4ae;color:#b42318;font-size:13px;font-weight:700}' +
     '.lk-link{display:block;width:100%;min-height:44px;margin-top:4px;font-size:14px;font-weight:700;color:#14684f}';
 
   function show(name) {
@@ -104,6 +152,7 @@ window.__DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbxVW_dj5K0oL0g2L
         if (i[0] === 'f') return '<label class="lk-field">' + i[2] + '<span class="lk-wrap"><input data-f="' + i[1] + '" ' + i[3] + '>' + (i[3] === PIN ? '<button type="button" class="lk-eye">Show</button>' : '') + '</span></label>';
         return '<button type="button" class="lk-btn' + (i[0] === 's' ? ' lk-second' : '') + '" data-act="' + i[1] + '">' + i[2] + '</button>';
       }).join('') +
+      (name === 'devices' ? '<div data-devices></div>' : '') +
       '<p class="lk-msg" data-msg role="status"></p>' +
       v[3].map(function (l) { return '<button type="button" class="lk-link" data-go="' + l[1] + '">' + l[0] + '</button>'; }).join('') + '</div>';
     box.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { show(b.dataset.go); }; });
@@ -111,14 +160,15 @@ window.__DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbxVW_dj5K0oL0g2L
     box.querySelectorAll('.lk-eye').forEach(function (b) {
       b.onclick = function (e) { e.preventDefault(); var i = b.previousElementSibling, hidden = i.type === 'password'; i.type = hidden ? 'text' : 'password'; b.textContent = hidden ? 'Hide' : 'Show'; };
     });
+    if (name === 'devices') loadDevices(box);
     box.onkeydown = function (e) { if (e.key === 'Enter') { var m = box.querySelector('.lk-btn:not(.lk-second)'); if (m && !m.disabled) m.click(); } };
   }
 
   function run(action, box, btn) {
-    var body = { action: action, token: token() }, msg = box.querySelector('[data-msg]');
+    var body = { action: action }, msg = box.querySelector('[data-msg]');
     box.querySelectorAll('[data-f]').forEach(function (i) { body[i.dataset.f] = i.value.trim(); });
     btn.disabled = true; msg.className = 'lk-msg ok'; msg.textContent = 'Please wait…';
-    rawFetch(scriptUrl_(), { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).then(function (j) {
+    call(body).then(function (j) {
       btn.disabled = false;
       if (!j.ok) {
         var code = String(j.error).replace('Error: ', '');
