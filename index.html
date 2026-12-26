@@ -2386,10 +2386,8 @@ function renderTicker() {
     const msg = t('remindTitle') + ' — ' + t('remindText');
     body = '<span class="tk-item">' + tkText(msg) + '</span>';
     chars = msg.length;
-  } else {
-    const stats = statItems();
-    body = stats.map(n => { chars += n.t.length + (n.s ? n.s.length : 0) + 6; return '<span class="tk-item">' + tkText(n.t) + (n.s ? ' <em>' + tkText(n.s) + '</em>' : '') + '</span>'; }).join('<span class="tk-dot">◆</span>');
   }
+  // the bar only appears for the PDF download reminder
   if (!body) { box.hidden = true; tickerSig = ''; return; }
   const sig = (alert ? 'a' : 'n') + lang + body;
   box.hidden = false;
