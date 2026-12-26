@@ -41,10 +41,10 @@ window.__DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbxVW_dj5K0oL0g2L
   function lockOut() {
     try {
       var had = token();
-      Object.keys(localStorage).forEach(function (k) { if (['appLang', 'reportLang', 'appsScriptUrl', 'iwfDevice'].indexOf(k) < 0) localStorage.removeItem(k); });
+      Object.keys(localStorage).forEach(function (k) { if (['appLang', 'reportLang', 'appsScriptUrl', 'iwfDevice', 'iwfPending'].indexOf(k) < 0) localStorage.removeItem(k); });
       if (had) { location.reload(); return; }
     } catch (e) {}
-    show('login');
+    if (!document.getElementById('lockBoxScreen')) show('login');
   }
 
   function deviceId() {
@@ -95,8 +95,8 @@ window.__DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbxVW_dj5K0oL0g2L
     wrong: 'Wrong phone number or PIN.', wait: 'Too many wrong tries. Try again in 15 minutes.',
     pin_blocked: 'This PIN is blocked. Tap "Forgot PIN" to create a new one.',
     no_pin: 'No PIN yet. Tap "First time or forgot PIN" below.',
-    code_wait: 'Please wait before asking for another code (1 per minute, 10 per day).', code_wrong: 'That code is not correct.',
-    code_expired: 'The code has expired. Send a new one.', bad_pin: 'The PIN must be exactly 4 digits.',
+    code_wait: '5 codes sent. Wait 1 minute, then send again.', code_blocked: 'Too many wrong codes. Try again in 1 hour.', code_wrong: 'That code is not correct.',
+    code_expired: 'This code no longer works. Send a new one.', bad_pin: 'The PIN must be exactly 4 digits.',
     bad_phone: 'Enter an 11-digit phone number.', bad_email: 'Enter a valid Gmail address.', empty: 'Enter a new number or Gmail.'
   };
 
@@ -137,6 +137,11 @@ window.__DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbxVW_dj5K0oL0g2L
     '.lk-dev span{display:block;font-size:12px;color:#5d6a64}.lk-dev button{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid #e3b4ae;color:#b42318;font-size:13px;font-weight:700}' +
     '.lk-link{display:block;width:100%;min-height:44px;margin-top:4px;font-size:14px;font-weight:700;color:#14684f}';
 
+  function pending() {
+    try { var p = JSON.parse(localStorage.getItem('iwfPending') || 'null'); return p; } catch (e) { return null; }
+  }
+  function forget() { try { localStorage.removeItem('iwfPending'); } catch (e) {} }
+
   function show(name) {
     if (!document.body) { document.addEventListener('DOMContentLoaded', function () { show(name); }); return; }
     var box = document.getElementById('lockBoxScreen');
@@ -155,12 +160,18 @@ window.__DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbxVW_dj5K0oL0g2L
       (name === 'devices' ? '<div data-devices></div>' : '') +
       '<p class="lk-msg" data-msg role="status"></p>' +
       v[3].map(function (l) { return '<button type="button" class="lk-link" data-go="' + l[1] + '">' + l[0] + '</button>'; }).join('') + '</div>';
-    box.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { show(b.dataset.go); }; });
+    box.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { forget(); show(b.dataset.go); }; });
     box.querySelectorAll('[data-act]').forEach(function (b) { b.onclick = function () { run(b.dataset.act, box, b); }; });
     box.querySelectorAll('.lk-eye').forEach(function (b) {
       b.onclick = function (e) { e.preventDefault(); var i = b.previousElementSibling, hidden = i.type === 'password'; i.type = hidden ? 'text' : 'password'; b.textContent = hidden ? 'Hide' : 'Show'; };
     });
     if (name === 'devices') loadDevices(box);
+    var p = pending();
+    if (p && p.view === name) {
+      var ph = box.querySelector('[data-f=phone]');
+      if (ph) ph.value = p.phone || '';
+      var m = box.querySelector('[data-msg]'); m.className = 'lk-msg ok'; m.textContent = 'Code sent. Check the Gmail inbox.';
+    }
     box.onkeydown = function (e) { if (e.key === 'Enter') { var m = box.querySelector('.lk-btn:not(.lk-second)'); if (m && !m.disabled) m.click(); } };
   }
 
@@ -175,14 +186,20 @@ window.__DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbxVW_dj5K0oL0g2L
         if (code === 'auth') { lockOut(); return; }
         msg.className = 'lk-msg'; msg.textContent = MSG[code] || 'Something went wrong: ' + code; return;
       }
-      if (action === 'authSendPinCode' || action === 'authSendContactCode') { msg.textContent = 'Code sent. Check the Gmail inbox.'; return; }
+      if (action === 'authSendPinCode' || action === 'authSendContactCode') {
+        try { localStorage.setItem('iwfPending', JSON.stringify({ view: action === 'authSendPinCode' ? 'forgot' : 'contact', phone: body.phone || '', at: Date.now() })); } catch (e) {}
+        msg.textContent = 'Code sent. Check the Gmail inbox.'; return;
+      }
       if (action === 'authLogoutAll') { lockOut(); return; }
+      forget();
       try { localStorage.setItem(KEY, j.token); } catch (e) {}
       location.reload();
     }).catch(function () { btn.disabled = false; msg.className = 'lk-msg'; msg.textContent = 'No connection. Check your internet.'; });
   }
 
-  if (!token()) show('login');
+  var waiting = pending();
+  if (!token()) show(waiting && waiting.view === 'forgot' ? 'forgot' : 'login');
+  else if (waiting && waiting.view === 'contact') show('contact');
 
   // সেটিংস পাতায় "নিরাপত্তা" বাটন
   document.addEventListener('DOMContentLoaded', function () {
