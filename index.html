@@ -147,6 +147,8 @@ window.__DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbxVW_dj5K0oL0g2L
 
   function show(name) {
     if (!document.body) { document.addEventListener('DOMContentLoaded', function () { show(name); }); return; }
+    window.__lk = name === 'close' ? null : name;
+    if (window.navLk) window.navLk(window.__lk);
     var box = document.getElementById('lockBoxScreen');
     if (name === 'close') { if (box) box.remove(); return; }
     if (!box) {
@@ -229,6 +231,12 @@ window.__DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbxVW_dj5K0oL0g2L
   else if (waiting && waiting.view === 'contact') show('contact');
 
   window.openSecurity = function () { show('manage'); };
+  // Back button: restore a lock/security screen. A signed-out phone can never close the lock.
+  window.lockNav = function (name) {
+    var out = name === 'login' || name === 'forgot';
+    if (!token()) show(out ? name : (window.__lk || 'login'));
+    else show(name && !out ? name : 'close');
+  };
 })();
 </script>
 <script>
@@ -913,9 +921,9 @@ button, a, .nav-tab { touch-action: manipulation; }
 .cyc-btn[disabled], .cyc-btn.is-saving { opacity: .7; }
 #settings-url:disabled { opacity:1; -webkit-text-fill-color:#5b5543; pointer-events:none; -webkit-user-select:none; user-select:none; }
 .set-row { position:relative; overflow:hidden; display:flex; align-items:center; gap:14px; width:calc(100% + 16px); margin:0 -8px; padding:13px 8px; border-top:1px solid #ece6d6; text-align:left; -webkit-tap-highlight-color:transparent; }
-.set-ico { position:relative; flex:none; display:flex; align-items:center; justify-content:center; width:50px; height:50px; border-radius:17px; color:#fff; background:linear-gradient(145deg,var(--a),var(--b)); box-shadow:0 7px 14px -5px var(--b), inset 0 1px 1px rgba(255,255,255,.55), inset 0 -3px 6px rgba(0,0,0,.12); }
+.set-ico { position:relative; flex:none; display:flex; align-items:center; justify-content:center; width:50px; height:50px; border-radius:17px; color:#fff; background:linear-gradient(145deg,var(--a),var(--b)); }
 .set-ico::before { content:''; position:absolute; inset:2px 3px 52% 3px; border-radius:15px 15px 10px 10px; background:linear-gradient(rgba(255,255,255,.38),rgba(255,255,255,.04)); }
-.set-ico svg { position:relative; overflow:visible; filter:drop-shadow(0 1.5px 1px rgba(0,0,0,.22)); }
+.set-ico svg { position:relative; overflow:visible; }
 .set-ico svg * { transform-box:view-box; transform-origin:12px 12px; }
 .set-ico .soft { fill:#fff; fill-opacity:.32; }
 .set-text { flex:1; min-width:0; } .set-text b { display:block; font-size:15px; color:#2b2416; } .set-text small { display:block; font-size:12px; color:#6b6350; }
@@ -3604,6 +3612,67 @@ document.addEventListener('pointerdown', function (e) {
   b.appendChild(sp);
   setTimeout(function () { sp.remove(); }, 650);
 }, { passive: true });
+</script>
+<script>
+// Phone back button: every screen is a history step, so Back returns to the screen just before
+(function () {
+  var busy = false;
+  var tabNow = function () { var b = document.querySelector('.nav-tab.active'); return b ? b.dataset.tab : 'dashboard'; };
+  var cur = { tab: tabNow(), set: settingsView, lk: window.__lk || null, n: 0, prev: null };
+  history.scrollRestoration = 'manual';
+  history.replaceState(cur, '');
+
+  function go(change) {
+    if (busy) return;
+    var next = Object.assign({}, cur, change);
+    if (next.tab === cur.tab && next.set === cur.set && next.lk === cur.lk) return;
+    next.prev = { tab: cur.tab, set: cur.set, lk: cur.lk };
+    next.n = next.lk ? cur.n + 1 : 0;
+    cur = next;
+    history.pushState(cur, '');
+  }
+  // an on-screen "back" button that leads to the previous screen acts like the phone's back
+  function isPrev(key, val) {
+    var p = cur.prev;
+    return !!p && p[key] === val && ['tab', 'set', 'lk'].every(function (k) { return k === key || p[k] === cur[k]; });
+  }
+
+  document.querySelectorAll('.nav-tab').forEach(function (b) {
+    b.addEventListener('click', function () { go({ tab: b.dataset.tab }); });
+  });
+
+  var open = window.openSettings;
+  window.openSettings = function (view) {
+    if (view === 'security') return open(view);
+    if (!busy && view === null && isPrev('set', null)) return history.back();
+    open(view);
+    go({ set: view });
+  };
+
+  window.navLk = function (name) {
+    if (busy) return;
+    if (name === null) {                       // Close, or signed in
+      if (cur.n > 0) history.go(-cur.n);
+      else { cur.lk = null; history.replaceState(cur, ''); }
+    } else if (isPrev('lk', name)) history.back();
+    else go({ lk: name });
+  };
+
+  window.addEventListener('popstate', function (e) {
+    if (!e.state) return;
+    // an open popup: Back only closes the popup
+    var dlg = document.querySelector('.dlg-ov');
+    if (dlg) { history.pushState(cur, ''); var no = dlg.querySelector('.dlg-no'); if (no) no.click(); return; }
+    cur = Object.assign({}, e.state);
+    busy = true;
+    try {
+      if (cur.tab !== tabNow()) document.querySelector('[data-tab="' + cur.tab + '"]').click();
+      if (cur.set !== settingsView) open(cur.set);
+      if (cur.lk !== (window.__lk || null)) window.lockNav(cur.lk);
+      if (cur.lk !== (window.__lk || null)) { cur.lk = window.__lk || null; cur.n = 0; history.replaceState(cur, ''); }
+    } finally { busy = false; }
+  });
+})();
 </script>
 </body>
 </html>
