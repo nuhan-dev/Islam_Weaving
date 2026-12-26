@@ -137,6 +137,7 @@ window.__DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbxVW_dj5K0oL0g2L
     '.lk-dev{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #e8e3d4}' +
     '.lk-dev b{display:block;font-size:14px}.lk-dev i{font-style:normal;font-size:11px;background:#eef5f1;color:#14684f;border-radius:6px;padding:2px 6px}' +
     '.lk-dev span{display:block;font-size:12px;color:#5d6a64}.lk-dev button{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid #e3b4ae;color:#b42318;font-size:13px;font-weight:700}' +
+    '#lockBoxScreen .lk-row{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 0;border-bottom:1px solid #ece6d6;color:#1d2a25}.lk-row span{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px}' +
     '.lk-link{display:block;width:100%;min-height:44px;margin-top:4px;font-size:14px;font-weight:700;color:#14684f}';
 
   function pending() {
@@ -161,7 +162,9 @@ window.__DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbxVW_dj5K0oL0g2L
       }).join('') +
       (name === 'devices' ? '<div data-devices></div>' : '') +
       '<p class="lk-msg" data-msg role="status"></p>' +
-      v[3].map(function (l) { return '<button type="button" class="lk-link" data-go="' + l[1] + '">' + l[0] + '</button>'; }).join('') + '</div>';
+      v[3].map(function (l) { var P = { devices: ['#1f7a8c', '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>'], pin: ['#b7791f', '<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3"/>'], contact: ['#6b5b95', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 7 9-7"/>'], logout: ['#b42318', '<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>'] }[l[1]];
+        var ic = P ? '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + P[1] + '</svg>' : '';
+        return '<button type="button" class="lk-link' + (ic ? ' lk-row' : '') + '" data-go="' + l[1] + '">' + (ic ? '<span style="background:' + P[0] + '">' + ic + '</span>' : '') + l[0] + '</button>'; }).join('') + '</div>';
     box.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { forget(); show(b.dataset.go); }; });
     box.querySelectorAll('[data-act]').forEach(function (b) { b.onclick = function () { run(b.dataset.act, box, b); }; });
     box.querySelectorAll('.lk-eye').forEach(function (b) {
@@ -225,21 +228,7 @@ window.__DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbxVW_dj5K0oL0g2L
   if (!token()) show(waiting && waiting.view === 'forgot' ? 'forgot' : 'login');
   else if (waiting && waiting.view === 'contact') show('contact');
 
-  // সেটিংস পাতায় "নিরাপত্তা" বাটন
-  document.addEventListener('DOMContentLoaded', function () {
-    var panel = document.getElementById('panel-settings');
-    if (!panel) return;
-    function add() {
-      if (panel.querySelector('#secBtn')) return;
-      var b = document.createElement('button');
-      b.type = 'button'; b.id = 'secBtn'; b.textContent = '🔒 Security (PIN, phone, Gmail)';
-      b.style.cssText = 'display:block;width:100%;margin-top:16px;padding:14px;border-radius:14px;border:1px solid #c9bd9a;background:#fff;color:#2b2416;font-weight:700';
-      b.onclick = function () { show('manage'); };
-      panel.appendChild(b);
-    }
-    new MutationObserver(add).observe(panel, { childList: true });
-    add();
-  });
+  window.openSecurity = function () { show('manage'); };
 })();
 </script>
 <script>
@@ -922,6 +911,11 @@ button, a, .nav-tab { touch-action: manipulation; }
 .cyc-btn { display: block; width: 100%; margin-top: 14px; border: 0; border-radius: 16px; padding: 14px 16px; white-space: normal; text-align: center; font-size: 15px; font-weight: 800; line-height: 1.3; color: #fff; background: linear-gradient(135deg, #1a7a5c 0%, #0f5c46 100%); box-shadow: 0 4px 12px rgba(15,92,70,.32); }
 .cyc-btn:active { transform: scale(.98); box-shadow: 0 2px 6px rgba(15,92,70,.3); }
 .cyc-btn[disabled], .cyc-btn.is-saving { opacity: .7; }
+.set-row { display:flex; align-items:center; gap:14px; width:100%; padding:14px 0; border-top:1px solid #ece6d6; text-align:left; }
+.set-ico { flex:none; display:flex; align-items:center; justify-content:center; width:42px; height:42px; border-radius:13px; color:#fff; }
+.set-text { flex:1; min-width:0; } .set-text b { display:block; font-size:15px; color:#2b2416; } .set-text small { display:block; font-size:12px; color:#6b6350; }
+.set-go { font-size:24px; color:#a89c7c; }
+.set-back { min-height:44px; font-weight:800; font-size:15px; color:#14684f; }
 </style>
 </head>
 <body class="min-h-screen flex flex-col font-sans">
@@ -1249,7 +1243,7 @@ const TAB_ICONS = {
   production: IC('<path d="M3.5 20V10.5l5.5 3.2v-3.2l5.5 3.2V5h6v15z"/><path d="M7.5 17h1.5M11.5 17h1.5M15.5 17h1.5"/>'),
   singeing: IC('<path d="M12 3c.6 3.2 5 5 5 9.5a5 5 0 0 1-10 0c0-2 1-3.3 2.2-4.3.2 1.6.9 2.5 1.9 2.8C11 8.4 11.2 5.4 12 3z"/>'),
   lifetime: IC('<path d="M4 4v16h16"/><path d="M8 15l3.5-4 3 2.5L19.5 7.5"/>'),
-  settings: IC('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
+  settings: IC('<path d="M4 7h16M4 12h16M4 17h16"/>'),
 };
 
 function setTabLabel(tab, key) {
@@ -3459,44 +3453,61 @@ function renderSettings() {
     'no-url': '<span class="text-slate-500 font-medium flex items-center gap-1 mt-3 text-xs">' + t('syncMsgNoUrl') + '</span>'
   };
 
-  el.innerHTML = `
-    <div class="space-y-6">
-      <div class="glass-card p-6 border-l-4 border-l-brand-900">
-        <h2 class="font-bold text-brand-900 text-base mb-1">${t('settingsTitle')}</h2>
-        <p class="text-xs text-slate-600 mb-4 font-medium">${t('settingsDesc')}</p>
-        <div class="mb-4">
-          <input class="input-field w-full text-xs font-mono text-brand-900" id="settings-url" value="${scriptUrl}" />
-          ${msgMap[syncStatus] || ''}
-          ${lastSync ? `<div class="saved-note">${t('lastSync', fmtTime(lastSync))}</div>` : ''}
-        </div>
-        <button class="glass-btn-primary font-bold text-xs py-3 px-6 rounded-xl" onclick="saveSettings()">${t('btnSaveSettings')}</button>
-      </div>
+  const bn = lang === 'bn', tx = (b, e) => bn ? b : e;
+  const items = [
+    ['security', '#14684f', 'shield', tx('নিরাপত্তা', 'Security'), tx('ডিভাইস, PIN, ফোন ও Gmail', 'Devices, PIN, phone and Gmail')],
+    ['sheet', '#1f7a8c', 'link', tx('শিট সংযোগ', 'Sheet connection'), tx('Apps Script লিংক ও সিঙ্ক', 'Apps Script link and sync')],
+    ['wages', '#b7791f', 'money', tx('মজুরির তালিকা', 'Wage charts'), tx('রেট দেখা ও বদলানো', 'View and edit rates')],
+    ['lang', '#6b5b95', 'globe', t('languageTitle'), bn ? t('langBangla') : t('langEnglish')],
+    deferredPrompt ? ['install', '#3f6db5', 'phone', t('installTitle'), ''] : null,
+    ['about', '#6b7280', 'info', tx('অ্যাপ সম্পর্কে', 'About'), '']
+  ].filter(Boolean);
+  if (!items.some(x => x[0] === settingsView)) settingsView = null;
+  const box = (title, desc, body) => `<div class="glass-card p-6"><h2 class="font-bold text-brand-900 text-base mb-1">${title}</h2><p class="text-xs text-slate-600 mb-4 font-medium">${desc}</p>${body}</div>`;
+  const langBtn = (code, label) => `<button class="px-5 py-2.5 rounded-xl text-xs font-bold ${lang === code ? 'glass-btn-primary' : 'bg-white/60 text-slate-700 border border-slate-200'}" onclick="setLanguage('${code}')">${label}</button>`;
+  let body = '';
+  if (settingsView === 'sheet') body = box(t('settingsTitle'), t('settingsDesc'),
+    `<div class="mb-4">${lockBox('settings-url', scriptUrl, 'input-field w-full text-xs font-mono text-brand-900', '', '', 'text')}${msgMap[syncStatus] || ''}${lastSync ? `<div class="saved-note">${t('lastSync', fmtTime(lastSync))}</div>` : ''}</div>
+     <button class="glass-btn-primary font-bold text-xs py-3 px-6 rounded-xl" onclick="saveSettings()">${t('btnSaveSettings')}</button>`);
+  if (settingsView === 'lang') body = box(t('languageTitle'), t('languageDesc'), `<div class="flex gap-3">${langBtn('bn', t('langBangla'))}${langBtn('en', t('langEnglish'))}</div>`);
+  if (settingsView === 'install') body = box(t('installTitle'), t('installDesc'), `<button class="glass-btn-primary font-bold text-xs py-3 px-6 rounded-xl" onclick="installApp()">${t('installBtn')}</button>`);
+  if (settingsView === 'about') body = aboutCardHTML();
 
-      ${deferredPrompt ? `<div class="glass-card p-6 border-l-4 border-l-brand-600">
-        <h2 class="font-bold text-brand-900 text-base mb-1">${t('installTitle')}</h2>
-        <p class="text-xs text-slate-600 mb-4 font-medium">${t('installDesc')}</p>
-        <button class="glass-btn-primary font-bold text-xs py-3 px-6 rounded-xl" onclick="installApp()">${t('installBtn')}</button>
-      </div>` : ''}
-
-      ${aboutCardHTML()}
-
-      <div class="glass-card p-6 border-l-4 border-l-luxuryGold-500">
-        <h2 class="font-bold text-brand-900 text-base mb-1">${t('languageTitle')}</h2>
-        <p class="text-xs text-slate-600 mb-4 font-medium">${t('languageDesc')}</p>
-        <div class="flex gap-3">
-          <button class="px-5 py-2.5 rounded-xl text-xs font-bold transition ${lang === 'bn' ? 'glass-btn-primary' : 'bg-white/60 text-slate-700 border border-slate-200 hover:bg-white/90'}" onclick="setLanguage('bn')">${t('langBangla')}</button>
-          <button class="px-5 py-2.5 rounded-xl text-xs font-bold transition ${lang === 'en' ? 'glass-btn-primary' : 'bg-white/60 text-slate-700 border border-slate-200 hover:bg-white/90'}" onclick="setLanguage('en')">${t('langEnglish')}</button>
-        </div>
-      </div>
-      <div id="wages-box"></div>
-    </div>`;
+  const menu = `<div class="glass-card" style="padding:6px 16px">${items.map((x, n) => `<button type="button" class="set-row" onclick="openSettings('${x[0]}')"${n ? '' : ' style="border-top:0"'}>
+      <span class="set-ico" style="background:${x[1]}">${setIcon(x[2])}</span><span class="set-text"><b>${x[3]}</b>${x[4] ? `<small>${x[4]}</small>` : ''}</span><span class="set-go">›</span></button>`).join('')}</div>`;
+  const back = `<button type="button" class="set-back" onclick="openSettings(null)">‹ ${tx('সেটিংস', 'Settings')}</button>`;
+  el.innerHTML = `<div class="space-y-4">${settingsView ? back + body : menu}<div id="wages-box"${settingsView === 'wages' ? '' : ' style="display:none"'}></div></div>`;
   renderWages();
+}
+
+let settingsView = null;
+function openSettings(view) {
+  if (view === 'security') { window.openSecurity(); return; }
+  settingsView = view;
+  unlockedFields.delete('settings-url');
+  if (document.activeElement) document.activeElement.blur();
+  renderSettings();
+  window.scrollTo(0, 0);
+}
+function setIcon(name) {
+  const p = {
+    shield: '<path d="M12 3l8 3v6c0 4.5-3.4 7.8-8 9-4.6-1.2-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+    link: '<path d="M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5"/><path d="M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5"/>',
+    money: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+    phone: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>'
+  }[name];
+  return `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 }
 
 function saveSettings() {
   const val = document.getElementById('settings-url').value.trim() || window.__DEFAULT_URL || '';
   scriptUrl = val;
   localStorage.setItem('appsScriptUrl', val);
+  unlockedFields.delete('settings-url');
+  document.activeElement && document.activeElement.blur();
+  renderSettings();
   fetchFromSheet();
 }
 
